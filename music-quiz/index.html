@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>시대별 음악 퀴즈</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 저녁 예능 음악퀴즈 무대 — 크고 또렷하게, 진행자가 한 손으로 조작
+   IDEA: 조명이 켜진 게임쇼 퀴즈판(전구 테두리 + 번호판)
+   PICTURE: 5×5 번호판 자체가 주인공, 아래 팀 전광판
+   COLOUR & TYPE: 짙은 무대 남색 바탕, 난이도 5색 조명, Black Han Sans 숫자 + Noto Sans KR
+   LAYOUT: 상단 상태바 → 빙고판(화면 대부분) → 하단 점수판, 팝업은 중앙 */
+:root{
+  --bg:#080a1c;--bg2:#10142e;--panel:#151a3a;--line:#2a3166;--ink:#f3f4ff;--mute:#9aa2d6;
+  --l0:#35e0a1;--l1:#4cc9f0;--l2:#ffd166;--l3:#ff8c42;--l4:#ff4d8d;
+  --t0:#ff6b6b;--t1:#5b9dff;--t2:#ffd93d;--t3:#6bdb84;
+  --r:16px;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color:var(--ink);font:16px/1.5 "Noto Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  background:
+    radial-gradient(1200px 600px at 15% -10%,rgba(91,157,255,.18),transparent 60%),
+    radial-gradient(1000px 600px at 90% -20%,rgba(255,77,141,.16),transparent 60%),
+    radial-gradient(900px 500px at 50% 120%,rgba(255,209,102,.10),transparent 60%),var(--bg);
+  display:flex;flex-direction:column;height:100vh;min-height:600px;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible,[contenteditable]:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button:disabled{cursor:not-allowed;opacity:.45}
+.disp{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;letter-spacing:.01em}
+
+/* ---------- 상단 ---------- */
+.top{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:clamp(12px,2vw,28px);align-items:center;
+  padding:clamp(8px,1.4vh,14px) max(2vw,16px);border-bottom:1px solid var(--line);background:rgba(8,10,28,.7);backdrop-filter:blur(6px)}
+.brand{display:flex;gap:12px;align-items:center}
+.brand svg{width:46px;height:46px;flex:none}
+h1{margin:0;font-size:clamp(26px,2.4vw,40px);line-height:1.05}
+.sub{color:var(--mute);font-size:13px}
+.stats{display:flex;gap:clamp(10px,1.6vw,24px);align-items:center}
+.stat{display:flex;flex-direction:column;align-items:center;line-height:1.1}
+.stat b{font-size:clamp(22px,2vw,32px)}
+.stat span{font-size:13px;color:var(--mute)}
+.prog{flex:1;min-width:140px;max-width:320px}
+.progtxt{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.progtxt b{color:var(--ink);font-size:18px}
+.bar{height:12px;border-radius:99px;background:#1d2350;overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,var(--l0),var(--l1),var(--l2),var(--l3),var(--l4));transition:width .5s}
+.rank{list-style:none;margin:0;padding:0;display:flex;gap:6px}
+.rank li{display:flex;flex-direction:column;align-items:center;padding:6px 10px;border-radius:12px;background:var(--panel);border:1px solid var(--line);min-width:64px;line-height:1.15}
+.rank li .rk{font-size:12px;color:var(--mute)}
+.rank li .nm{font-weight:700;font-size:14px;color:var(--tc)}
+.rank li .sc{font-size:18px}
+.rank li.first{border-color:var(--l2);box-shadow:0 0 0 1px var(--l2),0 0 18px rgba(255,209,102,.35)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font-weight:700;font-size:15px;white-space:nowrap;transition:background .15s,transform .1s}
+.btn:hover:not(:disabled){background:#1e2552}
+.btn:active:not(:disabled){transform:scale(.97)}
+.btn.primary{background:linear-gradient(180deg,#ffd166,#f4a93a);color:#1a1300;border-color:transparent}
+.btn.danger{border-color:#7a2a4a;color:#ffb3c9}
+.btn.on{background:#2b356f;border-color:#6f7fe0}
+
+/* ---------- 빙고판 ---------- */
+main{flex:1;min-height:0;display:flex;flex-direction:column;padding:clamp(8px,1.6vh,16px) max(2vw,16px) 4px}
+.frame{flex:1;min-height:0;display:flex;flex-direction:column;position:relative;padding:14px;border-radius:24px;background:linear-gradient(180deg,#121735,#0c1029);
+  border:1px solid var(--line);box-shadow:inset 0 0 60px rgba(0,0,0,.5)}
+.frame::before{content:"";position:absolute;inset:5px;border-radius:20px;pointer-events:none;
+  background:
+    radial-gradient(circle,rgba(255,220,140,.9) 0 2px,transparent 3px) 0 0/22px 100% repeat-x,
+    radial-gradient(circle,rgba(255,220,140,.9) 0 2px,transparent 3px) 0 100%/22px 6px repeat-x;
+  opacity:.35;-webkit-mask:linear-gradient(#000 0 6px,transparent 6px calc(100% - 6px),#000 0);mask:linear-gradient(#000 0 6px,transparent 6px calc(100% - 6px),#000 0)}
+.board{flex:1;min-height:0;display:grid;grid-template-columns:clamp(84px,8vw,150px) repeat(5,minmax(0,1fr));grid-template-rows:auto repeat(5,minmax(0,1fr));gap:clamp(5px,.9vh,12px) clamp(6px,.8vw,12px)}
+.eh{text-align:center;font-size:clamp(18px,min(1.8vw,3.4vh),34px);padding:0 0 2px;color:#fff;text-shadow:0 0 18px rgba(120,160,255,.6)}
+.rh{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:0 10px;border-radius:12px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 22%,transparent),transparent);border-left:5px solid var(--c)}
+.rh b{font-size:clamp(16px,1.3vw,24px);color:var(--c);line-height:1.1}
+.rh span{font-size:13px;color:var(--mute)}
+.card{position:relative;overflow:hidden;min-height:0;display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;text-align:left;padding:clamp(6px,1vh,14px) clamp(8px,.8vw,14px);border-radius:var(--r);
+  background:linear-gradient(160deg,color-mix(in srgb,var(--c) 30%,#141a3c),#11163a 70%);border:1px solid color-mix(in srgb,var(--c) 55%,transparent);
+  box-shadow:0 6px 18px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08);transition:transform .18s,box-shadow .18s,filter .2s}
+.card:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(0,0,0,.45),0 0 0 2px var(--c)}
+.card .meta{font-size:clamp(12px,.85vw,15px);color:#d9dcff;display:flex;gap:6px;flex-wrap:wrap}
+.card .meta i{font-style:normal;color:var(--c);font-weight:700}
+.card .no{font-size:clamp(26px,min(3.4vw,5.6vh),68px);line-height:.95;color:#fff;align-self:center;text-shadow:0 0 22px color-mix(in srgb,var(--c) 70%,transparent)}
+.card .foot{display:flex;justify-content:space-between;align-items:center;gap:6px;min-height:22px}
+.pick{padding:3px 12px;border-radius:99px;background:var(--c);color:#0b0d20;font-weight:900;font-size:clamp(12px,.85vw,15px)}
+.snd{width:10px;height:10px;border-radius:50%;background:#59608f;flex:none}
+.snd.ok{background:var(--l0);box-shadow:0 0 8px var(--l0)}.snd.fail{background:#ff4d4d}.snd.loading{background:#ffd166;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.3}}
+.chips{display:flex;gap:4px;flex-wrap:wrap}
+.chip-t{min-width:26px;height:26px;padding:0 6px;border-radius:8px;background:var(--tc);color:#0b0d20;font-weight:900;font-size:13px;display:grid;place-items:center}
+.card.done{filter:saturate(.35) brightness(.8);background:linear-gradient(160deg,#1a1f40,#10142f)}
+.card.done:hover{filter:saturate(.6) brightness(.95)}
+.card.done .no{text-shadow:none;color:#c7cbef}
+.badge{position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:900;background:var(--l0);color:#05210f;font-size:16px;filter:saturate(2)}
+.badge.x{background:#ff5d6c;color:#2a0006}
+.nobody{font-size:13px;color:#ffb3bd;font-weight:700}
+.live-t{font-size:12px;color:var(--l2);font-weight:700}
+.hint{font-size:13px;color:var(--mute);margin:6px 2px 0;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+/* ---------- 점수판 ---------- */
+.scores{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,1vw,16px);padding:12px max(2vw,16px) 6px}
+.team{position:relative;padding:clamp(8px,1.2vh,14px) 14px;border-radius:18px;background:linear-gradient(180deg,color-mix(in srgb,var(--tc) 22%,#141936),#10142f);border:1px solid color-mix(in srgb,var(--tc) 60%,transparent);
+  display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;gap:2px 10px;align-items:center}
+.tname{font-weight:900;font-size:clamp(18px,1.4vw,24px);color:var(--tc);border-radius:6px;padding:0 4px;outline:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tname:hover{background:rgba(255,255,255,.06)}
+.tsc{grid-row:1/3;grid-column:2;font-size:clamp(34px,min(3.6vw,6.4vh),72px);line-height:1;text-align:right;font-variant-numeric:tabular-nums}
+.tsc small{font-size:.35em;color:var(--mute);margin-left:2px;font-family:"Noto Sans KR"}
+.tsub{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--mute)}
+.mini{min-height:36px;min-width:44px;padding:0 10px;border-radius:10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);font-weight:700;font-size:14px}
+.mini:hover{background:rgba(255,255,255,.14)}
+.trk{position:absolute;top:-10px;left:12px;padding:1px 10px;border-radius:99px;font-size:12px;font-weight:900;background:var(--l2);color:#1a1300}
+.bump{animation:bump .5s}
+@keyframes bump{30%{transform:scale(1.18);color:#fff;text-shadow:0 0 18px var(--tc)}}
+footer{padding:0 max(2vw,16px) 8px;color:#6d74a6;font-size:13px}
+footer a{color:#9aa2d6}
+
+/* ---------- 모달 ---------- */
+.ov{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:12px;background:rgba(3,4,14,.72);backdrop-filter:blur(5px)}
+.ov[hidden]{display:none}
+.modal{position:relative;width:min(1000px,100%);max-height:calc(100vh - 24px);overflow:auto;padding:clamp(14px,2.2vh,30px) clamp(16px,2.2vw,32px);border-radius:26px;
+  background:linear-gradient(180deg,#171d44,#0f1331);border:1px solid color-mix(in srgb,var(--c,#6f7fe0) 70%,transparent);
+  box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 60px color-mix(in srgb,var(--c,#6f7fe0) 25%,transparent);animation:pop .28s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes pop{from{opacity:0;transform:scale(.9) translateY(14px)}}
+.mhead{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding-right:96px;margin-bottom:clamp(10px,1.6vh,16px)}
+.tag{padding:6px 14px;border-radius:99px;font-weight:900;font-size:16px;background:#232a5c}
+.tag.lv{background:var(--c);color:#0b0d20}
+.tag.pts{background:transparent;border:1px solid var(--line);color:var(--mute)}
+.tag.st{background:transparent;border:1px solid var(--l0);color:var(--l0)}
+.x{position:absolute;top:16px;right:16px}
+.mno{margin:0 6px 0 0;font-size:clamp(34px,min(4vw,6vh),64px);line-height:1}
+.sec{border-radius:18px;background:rgba(255,255,255,.035);border:1px solid var(--line);padding:clamp(10px,1.6vh,16px);margin-bottom:clamp(8px,1.4vh,14px)}
+.sec h3{margin:0 0 10px;font-size:15px;color:var(--mute);font-weight:700}
+.pbtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.play{min-height:clamp(58px,8.5vh,84px);border-radius:16px;font-size:clamp(22px,2vw,30px);background:linear-gradient(180deg,color-mix(in srgb,var(--c) 85%,#fff),var(--c));color:#0b0d20;box-shadow:0 6px 0 color-mix(in srgb,var(--c) 45%,#000);transition:transform .08s}
+.play:active:not(:disabled){transform:translateY(4px);box-shadow:0 2px 0 color-mix(in srgb,var(--c) 45%,#000)}
+.play.now{outline:4px solid #fff;outline-offset:2px}
+.play small{display:block;font-family:"Noto Sans KR";font-size:13px;font-weight:700;opacity:.75}
+.meter{height:14px;border-radius:99px;background:#1d2350;overflow:hidden;margin-top:14px;position:relative}
+.meter i{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,#fff,var(--c));border-radius:inherit}
+.pstat{margin:10px 0 0;font-size:15px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pstat.fail{color:#ff9aa6;font-weight:700}
+.pstat.ok{color:#b9f5dc}
+.pstat .tm{margin-left:auto;font-variant-numeric:tabular-nums;color:#fff;font-weight:700}
+.abtns{display:flex;gap:10px;flex-wrap:wrap}
+.apanel{margin-top:10px;padding:clamp(10px,1.6vh,16px) 18px;border-radius:14px;background:#0a0d24;border:1px dashed var(--l2)}
+.apanel[hidden]{display:none}
+.apanel.big{border:2px solid var(--l2);box-shadow:0 0 40px rgba(255,209,102,.25)}
+.atitle{font-size:clamp(26px,min(3vw,5vh),48px);line-height:1.1;color:var(--l2)}
+.aart{font-size:clamp(20px,1.8vw,28px);font-weight:900;margin-top:4px}
+.ayear{color:var(--mute);font-size:17px}
+.teams{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.tm{border-radius:14px;border:2px solid color-mix(in srgb,var(--tc) 45%,transparent);background:rgba(255,255,255,.03);padding:8px;display:flex;flex-direction:column;gap:8px;transition:background .15s,border-color .15s}
+.tm.on{background:color-mix(in srgb,var(--tc) 22%,transparent);border-color:var(--tc)}
+.tbtn{min-height:clamp(48px,6.5vh,62px);border-radius:10px;font-weight:900;font-size:20px;color:var(--tc);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}
+.tbtn small{font-size:13px;color:var(--ink);opacity:.8}
+.tm.on .tbtn small{opacity:1;font-weight:900}
+.tm label{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);white-space:nowrap}
+.tm input{flex:1;width:100%;min-height:40px;border-radius:10px;border:1px solid var(--line);background:#0b0e26;color:#fff;font:700 18px "Noto Sans KR";text-align:right;padding:0 10px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.acts .sp{flex:1}
+.keys{font-size:13px;color:#7f87bd;margin-top:10px}
+.small{width:min(480px,100%)}
+.small p{font-size:18px;margin:0 0 16px;white-space:pre-line}
+.small input{width:100%;min-height:52px;border-radius:12px;border:1px solid var(--line);background:#0b0e26;color:#fff;font:700 24px "Noto Sans KR";padding:0 14px;margin-bottom:16px}
+.pause{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:rgba(5,6,18,.86);backdrop-filter:blur(10px);text-align:center}
+.pause[hidden]{display:none}
+.pause b{display:block;font-size:clamp(48px,7vw,110px);line-height:1;margin-bottom:24px;text-shadow:0 0 40px rgba(255,209,102,.5)}
+.pause .btn{min-height:60px;font-size:20px;padding:0 30px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:80;padding:12px 20px;border-radius:12px;background:#232a5c;border:1px solid #6f7fe0;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+
+@media(max-width:1100px){.top{grid-template-columns:auto minmax(0,1fr)}.rank,.tools{grid-column:1/-1}.tools{justify-content:flex-start}}
+@media(max-width:760px){.scores{grid-template-columns:repeat(2,minmax(0,1fr))}.teams{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .board{grid-template-columns:56px repeat(5,minmax(0,1fr))}.rh{padding:0 4px}.rh span{display:none}.card .meta{display:none}.stats{flex-wrap:wrap}}
+
+.banner{position:sticky;top:0;z-index:30;padding:10px max(2vw,16px);background:#ffd166;color:#1a1300;font-weight:700;font-size:15px}
+.banner[hidden]{display:none}
+.pgrid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+.ytbox{width:320px;height:200px;border-radius:12px;overflow:hidden;background:#000;border:1px solid var(--line)}
+.ytbox iframe{display:block;width:320px;height:200px}
+.prow{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:4px}
+.ptip{font-size:13px;color:var(--mute);margin:0}
+.ptip b{color:var(--ink)}
+.edit{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.edit summary{cursor:pointer;font-size:14px;color:var(--mute);font-weight:700;min-height:32px;display:flex;align-items:center}
+.erow{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:10px}
+.erow label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute);flex:1;min-width:240px}
+.erow label.short{flex:0 0 110px;min-width:110px}
+.erow input{min-height:44px;border-radius:10px;border:1px solid var(--line);background:#0b0e26;color:#fff;font:500 16px "Noto Sans KR";padding:0 12px}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
+.modal.checking .hide-check,.modal.checking .edit,.modal.checking .pbtns,.modal.checking .prow,.modal.checking .meter,.modal.checking .mhead .tag{display:none}
+body.screen .host-only{display:none!important}
+body.screen .card{cursor:default}
+body.screen .card:hover{transform:none;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.card.now{outline:4px solid #fff;outline-offset:2px}
+.live{position:fixed;inset:0;z-index:45;display:grid;place-items:center;padding:4vh 4vw;background:rgba(4,5,16,.82);backdrop-filter:blur(8px)}
+.live[hidden]{display:none}
+.lcard{width:min(1100px,100%);padding:clamp(24px,4vh,48px);border-radius:32px;text-align:center;background:linear-gradient(180deg,#171d44,#0f1331);border:2px solid var(--c);box-shadow:0 0 80px color-mix(in srgb,var(--c) 35%,transparent);animation:pop .3s}
+.ltags{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.ltags .tag{font-size:clamp(16px,2vh,24px);padding:8px 20px}
+.lno{font-size:clamp(64px,14vh,160px);line-height:1;margin:2vh 0;color:#fff;text-shadow:0 0 40px color-mix(in srgb,var(--c) 70%,transparent)}
+.lplay{display:flex;justify-content:center;align-items:center;gap:16px;min-height:60px;font-size:clamp(22px,3.4vh,40px);visibility:hidden}
+.lplay.on{visibility:visible}
+.eq{display:inline-flex;gap:5px;align-items:flex-end;height:40px}
+.eq i{width:8px;height:100%;border-radius:3px;background:var(--c);animation:eq .8s infinite ease-in-out}
+.eq i:nth-child(2){animation-delay:-.2s}.eq i:nth-child(3){animation-delay:-.4s}.eq i:nth-child(4){animation-delay:-.6s}.eq i:nth-child(5){animation-delay:-.1s}
+@keyframes eq{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(1)}}
+.eq i{transform-origin:bottom}
+.lans{margin-top:2vh;padding:2vh 2vw;border-radius:20px;border:2px solid var(--l2);background:#0a0d24}
+.lans .atitle{font-size:clamp(40px,8vh,96px)}
+.lans .aart{font-size:clamp(26px,4.4vh,52px)}
+.lans .ayear{font-size:clamp(18px,2.6vh,28px)}
+.lans[hidden]{display:none}
+.lteams{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:2vh}
+.lteam{padding:8px 20px;border-radius:99px;background:var(--tc);color:#0b0d20;font-weight:900;font-size:clamp(18px,2.6vh,28px)}
+
+.poprow{margin-top:12px;padding:10px 12px;border-radius:12px;border:1px dashed var(--l3);display:flex;flex-direction:column;gap:8px}
+.poprow[hidden]{display:none}
+.popbtns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.popbtns input{width:64px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:#0b0e26;color:#fff;font:700 16px 'Noto Sans KR';text-align:right;padding:0 8px}
+.modal.checking .poprow{display:none}
+@media(max-width:900px){.pgrid{grid-template-columns:minmax(0,1fr)}.ytbox{justify-self:center}}
+
+@media(max-height:860px){.card .meta{display:none}.card{justify-content:center}.card .no{flex:1;display:grid;place-items:center}.keys{display:none}}
+@media(max-width:1100px){body{height:auto;min-height:100vh}.board{grid-template-rows:auto repeat(5,minmax(84px,1fr))}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="banner" id="banner" hidden></div>
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff4d8d"/><stop offset=".5" stop-color="#ffd166"/><stop offset="1" stop-color="#35e0a1"/></linearGradient></defs>
+      <rect width="48" height="48" rx="12" fill="#151a3a" stroke="#2a3166"/>
+      <g fill="url(#g)"><rect x="8" y="20" width="5" height="20" rx="2"/><rect x="15.5" y="10" width="5" height="30" rx="2"/><rect x="23" y="16" width="5" height="24" rx="2"/><rect x="30.5" y="7" width="5" height="33" rx="2"/><rect x="38" y="24" width="3.5" height="16" rx="1.7"/></g></svg>
+    <div><h1 class="disp">시대별 음악 퀴즈</h1><div class="sub" id="subt">80년대 → 20년대 · 4팀 대항전</div></div>
+  </div>
+  <div class="stats">
+    <div class="stat"><b class="disp">25</b><span>총 문제</span></div>
+    <div class="stat"><b class="disp" id="doneN">0</b><span>진행 완료</span></div>
+    <div class="prog"><div class="progtxt"><span>게임 진행률</span><b class="disp" id="pct">0%</b></div><div class="bar"><i id="pbar"></i></div></div>
+  </div>
+  <ol class="rank" id="rank" aria-label="현재 팀 순위"></ol>
+  <div class="tools host-only">
+    <button class="btn" id="screenBtn" title="프로젝터용 참가자 화면을 새 창으로 엽니다">참가자 화면 열기</button>
+    <button class="btn" id="chk">영상 점검</button>
+    <button class="btn" id="pauseBtn">일시정지</button>
+    <button class="btn danger" id="resetAll">전체 초기화</button>
+  </div>
+</header>
+
+<main>
+  <div class="frame"><div class="board" id="board"></div></div>
+  <div class="hint"><span id="chkmsg">카드 오른쪽 아래 점: 초록 = 재생 확인됨 · 빨강 = 재생 불가 · 회색 = 아직 확인 전 (시작 전에 ‘영상 점검’을 한 번 눌러 두세요)</span><span class="host-only">진행 상황은 이 브라우저에 자동 저장됩니다</span></div>
+</main>
+
+<section class="scores" id="scores" aria-label="팀별 실시간 점수판"></section>
+<footer><span id="diag"></span> 음원: YouTube 공식 영상(공식 뮤직비디오·음원 채널)을 YouTube 플레이어로 재생합니다. 파일을 저장하거나 배포하지 않습니다. 인터넷 연결이 필요합니다.</footer>
+
+<!-- 문제 팝업 (진행자) -->
+<div class="ov" id="ov" hidden>
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mNo">
+    <button class="btn x" id="mClose">닫기 ✕</button>
+    <div class="mhead"><h2 class="mno disp" id="mNo"></h2><span class="tag" id="mEra"></span><span class="tag lv" id="mLv"></span><span class="tag pts" id="mPts"></span><span class="tag st" id="mSt" hidden></span></div>
+
+    <div class="sec">
+      <h3 id="playH">음원 듣기 · 같은 영상의 시작 지점부터 재생</h3>
+      <div class="pgrid">
+        <div>
+          <div class="pbtns">
+            <button class="play disp" data-s="1">1초 듣기<small>키보드 1</small></button>
+            <button class="play disp" data-s="3">3초 듣기<small>키보드 2</small></button>
+            <button class="play disp" data-s="15">15초 듣기<small>키보드 3</small></button>
+          </div>
+          <div class="meter"><i id="meter"></i></div>
+          <p class="pstat" id="pstat"></p>
+          <div class="prow"><button class="btn" id="stopBtn">■ 정지</button><span class="ptip">재생 시작 지점 <b id="stLbl">0</b>초</span></div>
+          <div class="poprow" id="popRow" hidden>
+            <span class="ptip"><b>보조 재생</b> · YouTube를 작은 새 창으로 열어 재생하고 자동으로 닫습니다 (로딩 시간 때문에 길이가 1~2초 어긋날 수 있음)</span>
+            <div class="popbtns"><button class="btn" data-pop="1">새 창 1초</button><button class="btn" data-pop="3">새 창 3초</button><button class="btn" data-pop="15">새 창 15초</button>
+            <label class="ptip">로딩 보정 <input id="popDelay" type="number" min="0" max="10" step="0.5"> 초</label></div>
+          </div>
+        </div>
+        <div class="ytbox"><div id="yt"></div></div>
+      </div>
+      <details class="edit" id="editBox">
+        <summary>영상 링크 · 시작 지점 바꾸기</summary>
+        <div class="erow">
+          <label>YouTube 링크 <input id="eLink" type="text" placeholder="https://www.youtube.com/watch?v=..."></label>
+          <label class="short">시작(초) <input id="eStart" type="number" min="0" step="1"></label>
+        </div>
+        <div class="erow">
+          <button class="btn primary" id="eSave">적용</button>
+          <button class="btn" id="eHere">지금 위치를 시작점으로</button>
+          <button class="btn" id="eReset">기본값 복원</button>
+          <a class="btn" id="eSearch" target="_blank" rel="noopener">YouTube에서 찾기 ↗</a>
+        </div>
+        <p class="ptip" id="eInfo"></p>
+      </details>
+    </div>
+
+    <div class="sec hide-check">
+      <h3>정답 (진행자용)</h3>
+      <div class="abtns">
+        <button class="btn" id="peek">누르고 있는 동안만 정답 보기</button>
+        <button class="btn" id="reveal">정답 공개</button>
+      </div>
+      <div class="apanel" id="apanel" hidden>
+        <div class="atitle disp" id="aT"></div>
+        <div class="aart" id="aA"></div>
+        <div class="ayear" id="aY"></div>
+      </div>
+    </div>
+
+    <div class="sec hide-check">
+      <h3>정답 팀 기록 · 팀을 누르면 기록, 다시 누르면 취소 · 점수는 직접 수정 가능</h3>
+      <div class="teams" id="mTeams"></div>
+    </div>
+
+    <div class="acts hide-check">
+      <button class="btn danger" id="qReset">문제 초기화</button>
+      <span class="sp"></span>
+      <button class="btn" id="wrong">오답 처리 (정답 팀 없음)</button>
+      <button class="btn" id="reopen">문제 다시 열기</button>
+      <button class="btn primary" id="doneBtn">완료 처리</button>
+    </div>
+    <div class="keys hide-check">단축키: 1 / 2 / 3 재생 · Space 정지 · Esc 닫기</div>
+  </div>
+</div>
+
+<!-- 참가자 화면용 현재 문제 -->
+<div class="live" id="live" hidden>
+  <div class="lcard" id="lcard">
+    <div class="ltags"><span class="tag" id="lEra"></span><span class="tag lv" id="lLv"></span><span class="tag pts" id="lPts"></span></div>
+    <div class="lno disp" id="lNo"></div>
+    <div class="lplay" id="lplay"><span class="eq"><i></i><i></i><i></i><i></i><i></i></span><b id="lplayT"></b></div>
+    <div class="lans" id="lans" hidden><div class="atitle disp" id="lT"></div><div class="aart" id="lA"></div><div class="ayear" id="lY"></div></div>
+    <div class="lteams" id="lteams"></div>
+  </div>
+</div>
+
+<!-- 확인/입력 대화상자 -->
+<div class="ov" id="cf" hidden style="z-index:70">
+  <div class="modal small" role="alertdialog" aria-modal="true" aria-labelledby="cfMsg">
+    <p id="cfMsg"></p>
+    <input id="cfIn" type="number" inputmode="numeric" hidden>
+    <div class="acts"><button class="btn" id="cfNo">취소</button><button class="btn primary" id="cfYes">확인</button></div>
+  </div>
+</div>
+
+<div class="pause" id="pauseOv" hidden><div><b class="disp">잠시 쉬어갑니다</b><button class="btn primary host-only" id="resume">게임 재개</button></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+/* ================= 데이터 ================= */
+const ERAS=['80년대','90년대','00년대','10년대','20년대'];
+const LV=[{k:'매우쉬움',p:10,c:'var(--l0)'},{k:'쉬움',p:20,c:'var(--l1)'},{k:'보통',p:30,c:'var(--l2)'},{k:'어려움',p:40,c:'var(--l3)'},{k:'매우어려움',p:50,c:'var(--l4)'}];
+const TC=['var(--t0)','var(--t1)','var(--t2)','var(--t3)'];
+// SONGS[시대][난이도]  t=곡명 a=가수 y=발매연도 v=[기본 영상, 예비 영상] (공식 MV·음원 채널 우선)
+const SONGS=[
+ [ {t:'붉은 노을',a:'이문세',y:1988,v:['NfuELl2KZHM','D497wytN82Y']},
+   {t:'J에게',a:'이선희',y:1984,v:['9S9rlF5SDOM','9eBeHuSLHYI']},
+   {t:'행진',a:'들국화',y:1985,v:['vJl80lIwZ5M','ByFPlUo2q84']},
+   {t:'비처럼 음악처럼',a:'김현식',y:1986,v:['TGgZfOi3UaY','lZaOiTaFYks']},
+   {t:'가시나무',a:'시인과 촌장',y:1988,v:['pr_44fA1_6c','J6ErPgp-Hw0']} ],
+ [ {t:'잘못된 만남',a:'김건모',y:1995,v:['29kdLgJN_Ds','kXXFlw5n6LE']},
+   {t:'난 알아요',a:'서태지와 아이들',y:1992,v:['8C3xgZYZoT4','32KE_WdNDAA']},
+   {t:'아주 오래된 연인들',a:'015B',y:1992,v:['8TOAwryBotE','S_S0jKvsP50']},
+   {t:'기억의 습작',a:'전람회',y:1994,v:['kRfqsYQSSvY','F3rOrGWVb3Q']},
+   {t:'난 행복해',a:'이소라',y:1995,v:['hlJAMOqPAwE','YVYDfxhLF9s']} ],
+ [ {t:'Tell Me',a:'원더걸스',y:2007,v:['BlHv3BbBv6A','3vVHy0XoIN4']},
+   {t:'거짓말',a:'빅뱅',y:2007,v:['Y4RmVcKav9Q','2Cv3phvP8Ro']},
+   {t:'Timeless',a:'SG워너비',y:2004,v:['qqoHyTAFIPs','a_0wpolY6bU']},
+   {t:'벌써 일년',a:'브라운 아이즈',y:2001,v:['gdj6a0hv0Uk','-sVo6NWwK_o']},
+   {t:'기억을 걷는 시간',a:'넬',y:2008,v:['VZnfZ14fIig','K72ZxP9ZAP4']} ],
+ [ {t:'강남스타일',a:'싸이',y:2012,v:['9bZkp7q19f0']},
+   {t:'좋은 날',a:'아이유',y:2010,v:['jeqdYqsrsA0','HbYNRUtShrI']},
+   {t:'우주를 줄게',a:'볼빨간사춘기',y:2016,v:['9U8uA702xrE','8DeV-Qax6as']},
+   {t:'위잉위잉',a:'혁오',y:2014,v:['D6dqkvR4F9g','hr4GaRPX6cM']},
+   {t:'EVERYTHING',a:'검정치마',y:2016,v:['jb1FCdkadlo','HXV5aZaBLDo']} ],
+ [ {t:'Dynamite',a:'방탄소년단',y:2020,v:['gdZLi9oWNZg','BflFNMl_UWY']},
+   {t:'Hype Boy',a:'NewJeans',y:2022,v:['11cta61wi0g','LoyJ0VLU7ts']},
+   {t:'사랑은 늘 도망가',a:'임영웅',y:2021,v:['Jr_2uyCJVUc','LKQ-18LoFQk']},
+   {t:'신호등',a:'이무진',y:2021,v:['SK6Sm2Ki9tI','KP-Hq7cii7Y']},
+   {t:'NO PAIN',a:'실리카겔',y:2022,v:['JaIMSzE5yLA','ocfjbyD_37U']} ]
+];
+const Q=[];
+for(let l=0;l<5;l++)for(let e=0;e<5;e++)Q.push({id:e+'-'+l,e,l,no:l*5+e+1,...SONGS[e][l]});
+const byId=Object.fromEntries(Q.map(q=>[q.id,q]));
+const SCREEN=location.hash==='#screen';
+
+/* ================= 저장 ================= */
+const KEY='musicQuiz.state.v2',LKEY='musicQuiz.live.v2';
+const blank=()=>({q:{},adj:[0,0,0,0],names:['1팀','2팀','3팀','4팀'],paused:false,media:{},ok:{},popDelay:3});
+const rd=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let S=Object.assign(blank(),rd(KEY)||{});
+const save=()=>wr(KEY,S);
+let LIVE={cur:null,reveal:false,play:null};
+const pushLive=p=>{LIVE=Object.assign(LIVE,p,{ts:Date.now()});wr(LKEY,LIVE)};
+const rec=id=>S.q[id]||(S.q[id]={status:'open',teams:{},wrong:false});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const earned=t=>Object.values(S.q).reduce((a,r)=>a+(+r.teams[t]||0),0);
+const total=t=>earned(t)+(+S.adj[t]||0);
+const pad=n=>String(n).padStart(2,'0');
+
+/* ================= 렌더 ================= */
+const prevScore=[null,null,null,null];
+function render(){renderBoard();renderTop();renderScores();if(cur)renderModal();if(SCREEN)renderLive()}
+function dot(id){const o=S.ok[id];return o===true?'ok':o===false?'fail':''}
+function renderBoard(){
+  let h='<div></div>'+ERAS.map(e=>`<div class="eh disp">${e}</div>`).join('');
+  for(let l=0;l<5;l++){
+    h+=`<div class="rh" style="--c:${LV[l].c}"><b class="disp">${LV[l].k}</b><span>${LV[l].p}점</span></div>`;
+    for(let e=0;e<5;e++){
+      const q=byId[e+'-'+l],r=S.q[q.id],done=r&&r.status==='done',ts=r?Object.keys(r.teams).sort():[];
+      const chips=ts.map(t=>`<span class="chip-t" style="--tc:${TC[t]}" title="${esc(S.names[t])}">${+t+1}</span>`).join('');
+      let foot;
+      if(done)foot=ts.length?`<span class="chips">${chips}</span>`:'<span class="nobody">정답자 없음</span>';
+      else if(ts.length)foot=`<span class="chips">${chips}</span><span class="live-t">진행 중</span>`;
+      else foot='<span class="pick">선택</span>';
+      const now=SCREEN&&LIVE.cur===q.id;
+      h+=`<button class="card ${done?'done':''} ${now?'now':''}" data-id="${q.id}" style="--c:${LV[l].c}" aria-label="문제 ${q.no}, ${ERAS[e]}, ${LV[l].k}${done?', 완료':''}">
+        ${done?`<span class="badge ${ts.length?'':'x'}">${ts.length?'✓':'✕'}</span>`:''}
+        <span class="meta"><span>${ERAS[e]}</span><i>${LV[l].k}</i></span>
+        <span class="no disp">${pad(q.no)}</span>
+        <span class="foot">${foot}${SCREEN?'':`<span class="snd ${dot(q.id)}" title="영상 상태"></span>`}</span></button>`;
+    }
+  }
+  $('board').innerHTML=h;
+}
+function ranking(){
+  const arr=[0,1,2,3].map(t=>({t,s:total(t)})).sort((a,b)=>b.s-a.s||a.t-b.t);
+  let rk=0,prev=null;arr.forEach((x,i)=>{if(x.s!==prev){rk=i+1;prev=x.s}x.rk=rk});
+  return arr;
+}
+function renderTop(){
+  const n=Q.filter(q=>S.q[q.id]&&S.q[q.id].status==='done').length;
+  $('doneN').textContent=n;$('pct').textContent=Math.round(n/25*100)+'%';$('pbar').style.width=(n/25*100)+'%';
+  const any=[0,1,2,3].some(t=>total(t)!==0);
+  $('rank').innerHTML=ranking().map(x=>`<li class="${any&&x.rk===1?'first':''}" style="--tc:${TC[x.t]}"><span class="rk">${x.rk}위</span><span class="nm">${esc(S.names[x.t])}</span><span class="sc disp">${x.s}</span></li>`).join('');
+  $('pauseBtn').classList.toggle('on',S.paused);$('pauseOv').hidden=!S.paused;
+}
+function renderScores(){
+  const rk=Object.fromEntries(ranking().map(x=>[x.t,x.rk]));
+  const any=[0,1,2,3].some(t=>total(t)!==0);
+  $('scores').innerHTML=[0,1,2,3].map(t=>`<div class="team" style="--tc:${TC[t]}">
+    ${any?`<span class="trk">${rk[t]}위</span>`:''}
+    <div class="tname" ${SCREEN?'':'contenteditable="plaintext-only" title="눌러서 팀 이름 변경"'} spellcheck="false" data-name="${t}">${esc(S.names[t])}</div>
+    <div class="tsc disp" id="sc${t}">${total(t)}<small>점</small></div>
+    <div class="tsub">${SCREEN?'':`<button class="mini" data-adj="${t}" data-v="-10">−10</button><button class="mini" data-adj="${t}" data-v="10">+10</button><button class="mini" data-edit="${t}">점수 수정</button>`}<span>문제 ${earned(t)} · 조정 ${S.adj[t]>0?'+':''}${S.adj[t]}</span></div></div>`).join('');
+  [0,1,2,3].forEach(t=>{const v=total(t);if(prevScore[t]!==null&&prevScore[t]!==v){const el=$('sc'+t);el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')}prevScore[t]=v});
+}
+
+/* ================= 대화상자 ================= */
+function ask(msg,{input=null,ok='확인',danger=false}={}){
+  return new Promise(res=>{
+    $('cfMsg').textContent=msg;const inp=$('cfIn');inp.hidden=input===null;if(input!==null)inp.value=input;
+    const y=$('cfYes');y.textContent=ok;y.className='btn '+(danger?'danger':'primary');
+    $('cf').hidden=false;(input!==null?inp:y).focus();if(input!==null)inp.select();
+    const done=v=>{$('cf').hidden=true;y.onclick=$('cfNo').onclick=inp.onkeydown=null;res(v)};
+    y.onclick=()=>done(input!==null?inp.value:true);$('cfNo').onclick=()=>done(input!==null?null:false);
+    inp.onkeydown=e=>{if(e.key==='Enter')y.click();if(e.key==='Escape')$('cfNo').click()};
+  });
+}
+let toastT;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2400)}
+
+/* ================= 참가자 화면 ================= */
+let livePlayT;
+function renderLive(){
+  const q=LIVE.cur&&byId[LIVE.cur];$('live').hidden=!q;if(!q)return;
+  $('lcard').style.setProperty('--c',LV[q.l].c);
+  $('lEra').textContent=ERAS[q.e];$('lLv').textContent=LV[q.l].k;$('lPts').textContent=LV[q.l].p+'점';$('lNo').textContent='문제 '+pad(q.no);
+  $('lans').hidden=!LIVE.reveal;$('lT').textContent=q.t;$('lA').textContent=q.a;$('lY').textContent=q.y+'년 발매';
+  const r=S.q[q.id];const ts=r?Object.keys(r.teams).sort():[];
+  $('lteams').innerHTML=ts.map(t=>`<span class="lteam" style="--tc:${TC[t]}">${esc(S.names[t])} 정답!</span>`).join('');
+  const p=LIVE.play,on=p&&Date.now()-p.t<p.sec*1000+4000;
+  $('lplay').classList.toggle('on',!!on);$('lplayT').textContent=on?`${p.sec}초 듣기`:'';
+  clearTimeout(livePlayT);if(on)livePlayT=setTimeout(renderLive,p.sec*1000+4100-(Date.now()-p.t));
+}
+
+/* ================= YouTube 재생 ================= */
+const YTERR={2:'영상 주소가 잘못되었습니다',5:'브라우저에서 이 영상을 재생할 수 없습니다',100:'영상이 삭제되었거나 비공개입니다',101:'영상 주인이 외부 사이트 재생을 막아 두었습니다',150:'영상 주인이 외부 사이트 재생을 막아 두었습니다',153:'파일을 직접 열어서 YouTube가 재생을 거부했습니다. start-quiz.bat로 실행해 주세요'};
+let P=null,pReady=false,apiState='loading',vidIdx=0,loadedVid=null,pend=null,raf=0,pTok=0,checkWait=null;
+function media(id){const q=byId[id],m=S.media[id]||{};const vids=m.vid?[m.vid,...q.v.filter(v=>v!==m.vid)]:q.v.slice();return {vids,start:Math.max(0,+(m.start??0)||0)}}
+function parseVid(s){s=(s||'').trim();if(/^[\w-]{11}$/.test(s))return s;
+  const m=s.match(/(?:v=|youtu\.be\/|embed\/|shorts\/|live\/)([\w-]{11})/);return m?m[1]:null}
+if(!SCREEN){
+  window.onYouTubeIframeAPIReady=()=>{apiState='ok';if(cur||checking)ensurePlayer()};
+  const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';
+  s.onerror=()=>{apiState='fail';if(cur)setStat()};document.head.appendChild(s);
+  setTimeout(()=>{if(apiState==='loading'){apiState='fail';if(cur)setStat()}},15000);
+}
+function ensurePlayer(){
+  if(P||apiState!=='ok')return;
+  const vars={controls:0,disablekb:1,rel:0,playsinline:1,iv_load_policy:3,fs:0,modestbranding:1};
+  if(location.protocol.startsWith('http'))vars.origin=location.origin;
+  P=new YT.Player('yt',{width:'320',height:'200',playerVars:vars,events:{
+    onReady:()=>{pReady=true;if(cur&&!checking)cueCur();else if(checking&&checkWait)checkWait.go()},
+    onStateChange:onState,onError:onErr}});
+  setTimeout(()=>{if(!pReady){apiState='fail';if(cur)setStat()}},12000);
+}
+function cueCur(){
+  if(!pReady||!cur)return;const m=media(cur);const vid=m.vids[Math.min(vidIdx,m.vids.length-1)];
+  loadedVid=vid;P.cueVideoById({videoId:vid,startSeconds:m.start});setStat();
+}
+function onState(e){
+  if(checkWait&&e.data===1){checkWait.done(true);return}
+}
+function onErr(e){
+  const code=e.data;
+  if(checkWait){checkWait.done(false,code);return}
+  if(!cur)return;const m=media(cur);
+  if(vidIdx<m.vids.length-1){vidIdx++;const again=pend&&pend.sec;stopPlay(false);cueCur();toast('예비 영상으로 전환했습니다');if(again)setTimeout(()=>play(again),400);return}
+  stopPlay(false);S.ok[cur]=false;save();renderBoard();setStat('fail',`재생 불가 — ${YTERR[code]||'오류 코드 '+code}. 아래 ‘영상 링크 바꾸기’에서 다른 영상을 넣어 주세요.`);
+}
+function setStat(kind,html){
+  const el=$('pstat');
+  if(!kind){
+    if(apiState==='loading'||(apiState==='ok'&&!pReady)){kind='load';html='YouTube 플레이어 준비 중…'}
+    else if(apiState==='fail'){kind='fail';html=location.protocol==='file:'?'재생 불가 — 파일을 직접 열어서 YouTube 플레이어가 막혔습니다. 아래 <b>보조 재생(새 창)</b>을 쓰거나 웹 주소/start-quiz.bat로 여세요.':'재생 불가 — YouTube에 연결하지 못했습니다. 인터넷 연결(또는 회사 방화벽의 YouTube 차단)을 확인하세요. 아래 보조 재생(새 창)도 시도해 보세요.'}
+    else{const m=media(cur);kind='ok';html=`재생 준비 완료${vidIdx>0?' · 예비 영상 사용 중':''}`}
+  }
+  el.className='pstat '+(kind==='fail'?'fail':kind==='ok'?'ok':'');el.innerHTML=html;
+  if(kind==='fail')$('popRow').hidden=false;diag();
+  const can=pReady&&apiState==='ok'&&!S.paused;document.querySelectorAll('.play').forEach(b=>b.disabled=!can);$('stopBtn').disabled=!can;
+}
+function stopPlay(msg){
+  pTok++;pend=null;cancelAnimationFrame(raf);
+  try{if(P&&pReady)P.pauseVideo()}catch(e){}
+  $('meter').style.width='0';document.querySelectorAll('.play.now').forEach(b=>b.classList.remove('now'));
+  if(LIVE.play)pushLive({play:null});
+  if(cur&&msg!==false)setStat();
+}
+function play(sec){
+  if(!pReady||!cur||S.paused)return;
+  stopPlay(false);const tok=pTok,m=media(cur),btn=document.querySelector(`.play[data-s="${sec}"]`);
+  if(btn)btn.classList.add('now');
+  pend={sec,tok,counting:false,t0:0,start:m.start,asked:Date.now()};
+  const vid=m.vids[Math.min(vidIdx,m.vids.length-1)];
+  try{
+    P.unMute();P.setVolume(100);
+    if(loadedVid!==vid){loadedVid=vid;P.loadVideoById({videoId:vid,startSeconds:m.start})}
+    else{P.seekTo(m.start,true);P.playVideo()}
+  }catch(e){setStat('fail','재생 실패 — 다시 눌러 주세요.');return}
+  setStat('ok',`${sec}초 재생 준비 중…`);pushLive({play:{sec,t:Date.now()}});
+  const tick=()=>{
+    if(tok!==pTok||!pend)return;
+    let st=-1,ct=0;try{st=P.getPlayerState();ct=P.getCurrentTime()}catch(e){}
+    if(!pend.counting){
+      if(st===1&&ct>=pend.start-0.3&&ct<=pend.start+1.5){pend.counting=true;pend.t0=ct;pushLive({play:{sec,t:Date.now()}})}
+      else if(Date.now()-pend.asked>12000){stopPlay(false);setStat('fail','재생이 시작되지 않았습니다(광고·네트워크 지연일 수 있음). 다시 눌러 주세요.');return}
+    }else{
+      const el=ct-pend.t0;
+      if(el<-0.5){pend.counting=false}
+      $('meter').style.width=Math.min(100,Math.max(0,el)/sec*100)+'%';
+      setStat('ok',`▶ ${sec}초 재생 중 <span class="tm">${Math.min(Math.max(0,el),sec).toFixed(1)} / ${sec.toFixed(1)}초</span>`);
+      if(el>=sec||st===0){
+        try{P.pauseVideo()}catch(e){}
+        pTok++;pend=null;$('meter').style.width='100%';document.querySelectorAll('.play.now').forEach(b=>b.classList.remove('now'));
+        if(S.ok[cur]!==true){S.ok[cur]=true;save();renderBoard()}
+        setStat('ok',`■ ${sec}초 재생 완료 · 다시 들으려면 버튼을 누르세요`);return}
+    }
+    raf=requestAnimationFrame(tick)};
+  raf=requestAnimationFrame(tick);
+}
+document.querySelectorAll('.play').forEach(b=>b.onclick=()=>play(+b.dataset.s));
+let popW=null,popT=0;
+function popPlay(sec){
+  if(!cur)return;stopPlay(false);const m=media(cur),vid=m.vids[Math.min(vidIdx,m.vids.length-1)];
+  clearTimeout(popT);try{if(popW&&!popW.closed)popW.close()}catch(e){}
+  const x=Math.max(0,(screen.availWidth||1280)-560);
+  popW=window.open(`https://www.youtube.com/watch?v=${vid}&t=${m.start}s`,'ytquiz',`popup=yes,width=520,height=340,left=${x},top=40`);
+  if(!popW){toast('팝업이 차단되었습니다. 주소창 오른쪽에서 이 사이트의 팝업을 허용해 주세요');return}
+  const d=Math.max(0,+S.popDelay||0);pushLive({play:{sec,t:Date.now()+d*1000}});
+  setStat('ok',`새 창에서 ${sec}초 재생 중… (로딩 보정 ${d}초 포함, ${sec+d}초 뒤 자동으로 닫힘)`);
+  popT=setTimeout(()=>{try{popW.close()}catch(e){}popW=null;setStat('ok',`■ 새 창 ${sec}초 재생 끝 · 소리가 늦게/일찍 끊겼다면 ‘로딩 보정’ 값을 조절하세요`);$('popRow').hidden=false},(sec+d)*1000);
+}
+document.querySelectorAll('[data-pop]').forEach(b=>b.onclick=()=>popPlay(+b.dataset.pop));
+$('popDelay').addEventListener('change',e=>{S.popDelay=Math.min(10,Math.max(0,+e.target.value||0));save()});
+function diag(){
+  if(SCREEN)return;
+  const how=location.protocol==='file:'?'파일 직접 열기(YouTube 재생 불가 환경)':/^(localhost|127\.)/.test(location.hostname)?'로컬 실행':'웹 주소';
+  const yt=apiState==='ok'?(pReady?'YouTube 연결 정상':'YouTube 플레이어 준비 중'):apiState==='fail'?'YouTube 연결 실패(인터넷·방화벽 확인)':'YouTube 연결 중';
+  $('diag').textContent=`진단: ${how} · ${yt} ·`;
+}
+setInterval(diag,2000);
+$('stopBtn').onclick=()=>stopPlay();
+
+/* ================= 영상 점검 ================= */
+let checking=false;
+function checkOne(vid,start){
+  return new Promise(res=>{
+    const t=setTimeout(()=>{checkWait=null;res({ok:null})},15000);
+    checkWait={go(){},done(ok,code){clearTimeout(t);checkWait=null;res({ok,code})}};
+    try{P.mute();P.loadVideoById({videoId:vid,startSeconds:start})}catch(e){clearTimeout(t);checkWait=null;res({ok:null})}
+  });
+}
+$('chk').onclick=async()=>{
+  if(checking||cur)return;
+  if(apiState!=='ok'){toast('YouTube에 연결하지 못했습니다. 인터넷 연결과 실행 방법을 확인하세요.');return}
+  checking=true;$('chk').disabled=true;$('modal').classList.add('checking');$('ov').hidden=false;
+  ['mEra','mLv','mPts'].forEach(i=>$(i).textContent='');$('mSt').hidden=true;
+  $('playH').textContent='영상 점검 중 — 소리 없이 25곡을 차례로 불러 봅니다';
+  ensurePlayer();
+  await new Promise(r=>{const w=()=>pReady?r():setTimeout(w,200);w()});
+  let i=0,bad=[];
+  for(const q of Q){
+    if(!checking)break;i++;$('mNo').textContent=`영상 점검 ${i}/25`;
+    const m=media(q.id);let ok=null;
+    for(const vid of m.vids){
+      $('pstat').className='pstat';$('pstat').textContent=`문제 ${pad(q.no)} 확인 중…`;
+      const r=await checkOne(vid,m.start);
+      if(r.ok){ok=true;if(vid!==m.vids[0]){S.media[q.id]=Object.assign({},S.media[q.id],{vid})}break}
+      if(r.ok===false)ok=false;
+    }
+    try{P.stopVideo()}catch(e){}
+    if(ok===true)S.ok[q.id]=true;else if(ok===false){S.ok[q.id]=false;bad.push(q.no)}else{delete S.ok[q.id];bad.push(q.no)}
+    save();renderBoard();
+  }
+  try{P.unMute()}catch(e){}
+  checking=false;$('chk').disabled=false;$('modal').classList.remove('checking');$('ov').hidden=true;
+  $('playH').textContent='음원 듣기 · 같은 영상의 시작 지점부터 재생';loadedVid=null;
+  const ok=Q.filter(q=>S.q&&S.ok[q.id]===true).length;
+  $('chkmsg').textContent=`영상 점검 완료: 재생 확인 ${ok}/25`+(bad.length?` · 확인 필요 문제 번호 ${bad.join(', ')} (해당 문제를 열어 ‘영상 링크 바꾸기’로 교체)`:' · 모두 재생 가능');
+};
+
+/* ================= 팝업 ================= */
+let cur=null,revealed=false;
+function openQ(id){
+  if(checking)return;
+  cur=id;revealed=false;vidIdx=0;const q=byId[id];
+  $('modal').style.setProperty('--c',LV[q.l].c);
+  $('mEra').textContent=ERAS[q.e];$('mLv').textContent=LV[q.l].k;$('mPts').textContent='기본 '+LV[q.l].p+'점';
+  $('mNo').textContent='문제 '+pad(q.no);
+  $('ov').hidden=false;$('editBox').open=false;$('popRow').hidden=location.protocol!=='file:';$('popDelay').value=S.popDelay??3;renderModal();fillEdit();
+  ensurePlayer();if(pReady)cueCur();else setStat();
+  pushLive({cur:id,reveal:false,play:null});$('mClose').focus();
+}
+function closeQ(){if(checking){checking=false;return}stopPlay(false);clearTimeout(popT);try{if(popW&&!popW.closed)popW.close()}catch(e){}try{if(P&&pReady)P.stopVideo()}catch(e){}loadedVid=null;cur=null;$('ov').hidden=true;revealed=false;$('apanel').hidden=true;pushLive({cur:null,reveal:false,play:null})}
+function fillEdit(){
+  const q=byId[cur],m=media(cur);
+  $('eLink').value='https://www.youtube.com/watch?v='+m.vids[0];$('eStart').value=m.start;$('stLbl').textContent=m.start;
+  $('eSearch').href='https://www.youtube.com/results?search_query='+encodeURIComponent(q.a+' '+q.t);
+  $('eInfo').textContent=S.media[cur]&&(S.media[cur].vid||S.media[cur].start)?'직접 바꾼 설정을 사용 중입니다.':'기본 영상을 사용 중입니다. 기본 영상이 막히면 예비 영상으로 자동 전환됩니다.';
+}
+function renderModal(){
+  const r=S.q[cur]||{status:'open',teams:{},wrong:false},done=r.status==='done';
+  const st=$('mSt');st.hidden=!done;st.textContent=Object.keys(r.teams).length?'완료':'완료 · 정답자 없음';
+  $('mTeams').innerHTML=[0,1,2,3].map(t=>{const on=t in r.teams;return `<div class="tm ${on?'on':''}" style="--tc:${TC[t]}">
+    <button class="tbtn" data-t="${t}" aria-pressed="${on}">${esc(S.names[t])}<small>${on?'정답 ✓ (누르면 취소)':'정답 기록'}</small></button>
+    ${on?`<label>점수 <input type="number" step="5" data-p="${t}" value="${+r.teams[t]}"></label>`:''}</div>`}).join('');
+  $('reopen').hidden=!done;$('doneBtn').hidden=done;
+  $('reveal').textContent=revealed?'정답 비공개로 전환':'정답 공개';$('reveal').classList.toggle('on',revealed);
+  $('apanel').hidden=!revealed;$('apanel').classList.toggle('big',revealed);
+  const q=byId[cur];$('aT').textContent=q.t;$('aA').textContent=q.a;$('aY').textContent=q.y+'년 발매';
+}
+$('eSave').onclick=()=>{
+  const raw=$('eLink').value,vid=parseVid(raw),start=Math.max(0,Math.round(+$('eStart').value||0));
+  if(raw.trim()&&!vid){toast('YouTube 링크를 알아볼 수 없습니다');return}
+  const q=byId[cur];const m={};if(vid&&vid!==q.v[0])m.vid=vid;if(start)m.start=start;
+  if(Object.keys(m).length)S.media[cur]=m;else delete S.media[cur];
+  delete S.ok[cur];save();stopPlay(false);vidIdx=0;loadedVid=null;cueCur();fillEdit();renderBoard();toast('영상 설정을 적용했습니다');
+};
+$('eHere').onclick=()=>{try{$('eStart').value=Math.floor(P.getCurrentTime())}catch(e){}};
+$('eReset').onclick=()=>{delete S.media[cur];delete S.ok[cur];save();stopPlay(false);vidIdx=0;loadedVid=null;cueCur();fillEdit();renderBoard();toast('기본 영상으로 되돌렸습니다')};
+$('mTeams').addEventListener('click',e=>{
+  const b=e.target.closest('.tbtn');if(!b)return;const t=b.dataset.t,r=rec(cur);
+  if(t in r.teams){delete r.teams[t];toast(`${S.names[t]} 정답 기록 취소`)}else{r.teams[t]=LV[byId[cur].l].p;r.wrong=false;toast(`${S.names[t]} +${r.teams[t]}점`)}
+  save();render();
+});
+$('mTeams').addEventListener('change',e=>{
+  const i=e.target.closest('input[data-p]');if(!i)return;const v=Math.round(+i.value);if(!Number.isFinite(v))return;
+  rec(cur).teams[i.dataset.p]=v;save();render();
+});
+$('doneBtn').onclick=()=>{const r=rec(cur);r.status='done';save();toast('문제 완료');closeQ();render()};
+$('wrong').onclick=async()=>{const r=rec(cur);if(Object.keys(r.teams).length&&!await ask('기록된 정답 팀이 있습니다.\n모두 지우고 정답자 없음(오답)으로 처리할까요?',{ok:'오답 처리',danger:true}))return;
+  r.teams={};r.wrong=true;r.status='done';save();toast('정답자 없음으로 완료');closeQ();render()};
+$('reopen').onclick=()=>{rec(cur).status='open';save();render();toast('문제를 다시 열었습니다 (기록은 유지)')};
+$('qReset').onclick=async()=>{if(!await ask('이 문제의 정답 팀 기록과 점수를 모두 지우고\n처음 상태로 되돌릴까요?',{ok:'문제 초기화',danger:true}))return;
+  delete S.q[cur];save();render();toast('문제 초기화 완료')};
+$('mClose').onclick=closeQ;
+$('ov').addEventListener('mousedown',e=>{if(e.target===$('ov')&&!checking)closeQ()});
+$('reveal').onclick=()=>{revealed=!revealed;renderModal();pushLive({reveal:revealed})};
+const peek=$('peek');
+const peekOn=e=>{e.preventDefault();$('apanel').hidden=false;$('apanel').classList.remove('big')};
+const peekOff=()=>{if(!revealed)$('apanel').hidden=true;else $('apanel').classList.add('big')};
+peek.addEventListener('pointerdown',peekOn);['pointerup','pointerleave','pointercancel'].forEach(ev=>peek.addEventListener(ev,peekOff));
+peek.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter')peekOn(e)});peek.addEventListener('keyup',peekOff);
+
+/* ================= 메인 이벤트 ================= */
+$('board').addEventListener('click',e=>{const c=e.target.closest('.card');if(c&&!S.paused&&!SCREEN)openQ(c.dataset.id)});
+$('scores').addEventListener('click',async e=>{
+  if(SCREEN)return;
+  const a=e.target.closest('[data-adj]'),ed=e.target.closest('[data-edit]');
+  if(a){const t=+a.dataset.adj;S.adj[t]+=+a.dataset.v;save();render();return}
+  if(ed){const t=+ed.dataset.edit;const v=await ask(`${S.names[t]}의 총점을 입력하세요.\n(문제 점수 ${earned(t)}점은 유지되고, 차이만 조정 점수로 기록됩니다)`,{input:total(t),ok:'점수 저장'});
+    if(v===null||v===''||!Number.isFinite(+v))return;S.adj[t]=Math.round(+v)-earned(t);save();render();toast('점수 수정 완료')}
+});
+$('scores').addEventListener('keydown',e=>{if(e.target.dataset.name!==undefined&&e.key==='Enter'){e.preventDefault();e.target.blur()}});
+$('scores').addEventListener('focusout',e=>{const t=e.target.dataset.name;if(t===undefined||SCREEN)return;const v=e.target.textContent.trim().slice(0,12)||(+t+1)+'팀';
+  if(v!==S.names[t]){S.names[t]=v;save()}render()});
+$('pauseBtn').onclick=()=>{S.paused=!S.paused;if(S.paused)stopPlay(false);save();render();if(cur)setStat()};
+$('resume').onclick=()=>{S.paused=false;save();render();if(cur)setStat()};
+$('resetAll').onclick=async()=>{
+  if(!await ask('전체 게임을 초기화할까요?\n모든 문제 기록, 팀 점수, 조정 점수가 삭제됩니다.\n(팀 이름과 영상 설정은 유지)',{ok:'전체 초기화',danger:true}))return;
+  if(!await ask('정말 초기화합니다. 되돌릴 수 없습니다.',{ok:'초기화 실행',danger:true}))return;
+  const keep={names:S.names,media:S.media,ok:S.ok,popDelay:S.popDelay};S=Object.assign(blank(),keep);save();closeQ();render();toast('전체 게임 초기화 완료');
+};
+$('screenBtn').onclick=()=>{
+  const w=window.open(location.href.split('#')[0]+'#screen','quizScreen','popup=yes,width=1280,height=760');
+  if(!w)toast('팝업이 차단되었습니다. 주소창 오른쪽에서 팝업을 허용해 주세요');
+  else toast('새 창을 프로젝터 화면으로 옮긴 뒤 F11로 전체 화면을 켜세요');
+};
+document.addEventListener('keydown',e=>{
+  if(!$('cf').hidden||SCREEN)return;
+  if(e.target.matches('input,[contenteditable]'))return;
+  if(cur){
+    if(e.key==='Escape'){closeQ();return}
+    const m={'1':1,'2':3,'3':15}[e.key];if(m){const b=document.querySelector(`.play[data-s="${m}"]`);if(!b.disabled)play(m);return}
+    if(e.key===' '&&e.target!==peek){e.preventDefault();stopPlay()}
+  }
+});
+window.addEventListener('storage',e=>{
+  if(e.key===KEY){S=Object.assign(blank(),rd(KEY)||{});render()}
+  if(e.key===LKEY&&SCREEN){LIVE=Object.assign({cur:null,reveal:false,play:null},rd(LKEY)||{});render()}
+});
+
+/* ================= 시작 ================= */
+if(SCREEN){
+  document.body.classList.add('screen');document.title='시대별 음악 퀴즈 · 참가자 화면';
+  $('subt').textContent='참가자 화면 · 진행자 창에서 조작합니다';
+  $('chkmsg').textContent='';
+  LIVE=Object.assign({cur:null,reveal:false,play:null},rd(LKEY)||{});
+}else{
+  pushLive({cur:null,reveal:false,play:null});
+  if(location.protocol==='file:'){const b=$('banner');b.hidden=false;b.innerHTML='지금은 HTML 파일을 직접 연 상태입니다. 이 상태에서는 YouTube가 재생을 막을 수 있습니다. 압축을 푼 폴더에서 <b>start-quiz.bat</b>를 실행하거나, 받은 웹 주소로 여세요. 지금 상태에서는 문제 팝업의 <b>보조 재생(새 창)</b>을 쓸 수 있습니다.'}
+}
+render();
+}
+</script>
+</body>
+</html>
