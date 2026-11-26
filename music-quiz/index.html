@@ -100,7 +100,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:clamp(8px,1.
 .hint{font-size:13px;color:var(--mute);margin:6px 2px 0;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 
 /* ---------- 점수판 ---------- */
-.scores{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,1vw,16px);padding:12px max(2vw,16px) 6px}
+.scores{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(8px,1vw,16px);padding:12px max(2vw,16px) 6px}
 .team{position:relative;padding:clamp(8px,1.2vh,14px) 14px;border-radius:18px;background:linear-gradient(180deg,color-mix(in srgb,var(--tc) 22%,#141936),#10142f);border:1px solid color-mix(in srgb,var(--tc) 60%,transparent);
   display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;gap:2px 10px;align-items:center}
 .tname{font-weight:900;font-size:clamp(18px,1.4vw,24px);color:var(--tc);border-radius:6px;padding:0 4px;outline:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -150,7 +150,7 @@ footer a{color:#9aa2d6}
 .atitle{font-size:clamp(26px,min(3vw,5vh),48px);line-height:1.1;color:var(--l2)}
 .aart{font-size:clamp(20px,1.8vw,28px);font-weight:900;margin-top:4px}
 .ayear{color:var(--mute);font-size:17px}
-.teams{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.teams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .tm{border-radius:14px;border:2px solid color-mix(in srgb,var(--tc) 45%,transparent);background:rgba(255,255,255,.03);padding:8px;display:flex;flex-direction:column;gap:8px;transition:background .15s,border-color .15s}
 .tm.on{background:color-mix(in srgb,var(--tc) 22%,transparent);border-color:var(--tc)}
 .tbtn{min-height:clamp(48px,6.5vh,62px);border-radius:10px;font-weight:900;font-size:20px;color:var(--tc);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}
@@ -172,7 +172,7 @@ footer a{color:#9aa2d6}
 .toast.show{opacity:1}
 
 @media(max-width:1100px){.top{grid-template-columns:auto minmax(0,1fr)}.rank,.tools{grid-column:1/-1}.tools{justify-content:flex-start}}
-@media(max-width:760px){.scores{grid-template-columns:repeat(2,minmax(0,1fr))}.teams{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:760px){
   .board{grid-template-columns:56px repeat(5,minmax(0,1fr))}.rh{padding:0 4px}.rh span{display:none}.card .meta{display:none}.stats{flex-wrap:wrap}}
 
 .banner{position:sticky;top:0;z-index:30;padding:10px max(2vw,16px);background:#ffd166;color:#1a1300;font-weight:700;font-size:15px}
@@ -235,7 +235,7 @@ body.screen .card:hover{transform:none;box-shadow:0 6px 18px rgba(0,0,0,.35)}
     <svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff4d8d"/><stop offset=".5" stop-color="#ffd166"/><stop offset="1" stop-color="#35e0a1"/></linearGradient></defs>
       <rect width="48" height="48" rx="12" fill="#151a3a" stroke="#2a3166"/>
       <g fill="url(#g)"><rect x="8" y="20" width="5" height="20" rx="2"/><rect x="15.5" y="10" width="5" height="30" rx="2"/><rect x="23" y="16" width="5" height="24" rx="2"/><rect x="30.5" y="7" width="5" height="33" rx="2"/><rect x="38" y="24" width="3.5" height="16" rx="1.7"/></g></svg>
-    <div><h1 class="disp">시대별 음악 퀴즈</h1><div class="sub" id="subt">80년대 → 20년대 · 4팀 대항전</div></div>
+    <div><h1 class="disp">시대별 음악 퀴즈</h1><div class="sub" id="subt">80년대 → 20년대 · 2팀 대항전</div></div>
   </div>
   <div class="stats">
     <div class="stat"><b class="disp">25</b><span>총 문제</span></div>
@@ -358,19 +358,20 @@ body.screen .card:hover{transform:none;box-shadow:0 6px 18px rgba(0,0,0,.35)}
 /* ================= 데이터 ================= */
 const ERAS=['80년대','90년대','00년대','10년대','20년대'];
 const LV=[{k:'매우쉬움',p:10,c:'var(--l0)'},{k:'쉬움',p:20,c:'var(--l1)'},{k:'보통',p:30,c:'var(--l2)'},{k:'어려움',p:40,c:'var(--l3)'},{k:'매우어려움',p:50,c:'var(--l4)'}];
-const TC=['var(--t0)','var(--t1)','var(--t2)','var(--t3)'];
+const TC=['var(--t0)','var(--t1)'];
+const TEAMS=[0,1];
 // SONGS[시대][난이도]  t=곡명 a=가수 y=발매연도 v=[기본 영상, 예비 영상] (공식 MV·음원 채널 우선)
 const SONGS=[
  [ {t:'붉은 노을',a:'이문세',y:1988,v:['NfuELl2KZHM','D497wytN82Y']},
    {t:'J에게',a:'이선희',y:1984,v:['9S9rlF5SDOM','9eBeHuSLHYI']},
-   {t:'행진',a:'들국화',y:1985,v:['vJl80lIwZ5M','ByFPlUo2q84']},
+   {t:'어젯밤 이야기',a:'소방차',y:1987,v:['2wyk6mnm1FA','LmMSsXTCDm0']},
    {t:'비처럼 음악처럼',a:'김현식',y:1986,v:['TGgZfOi3UaY','lZaOiTaFYks']},
-   {t:'가시나무',a:'시인과 촌장',y:1988,v:['pr_44fA1_6c','J6ErPgp-Hw0']} ],
+   {t:'홀로 된다는 것',a:'변진섭',y:1988,v:['2o10cFvLXis','rqDPpVsiigY']} ],
  [ {t:'잘못된 만남',a:'김건모',y:1995,v:['29kdLgJN_Ds','kXXFlw5n6LE']},
-   {t:'난 알아요',a:'서태지와 아이들',y:1992,v:['8C3xgZYZoT4','32KE_WdNDAA']},
-   {t:'아주 오래된 연인들',a:'015B',y:1992,v:['8TOAwryBotE','S_S0jKvsP50']},
+   {t:'캔디',a:'H.O.T.',y:1996,v:['BaQDN_Ex9L4','gG3Q-eea138']},
+   {t:'날개 잃은 천사',a:'룰라',y:1995,v:['qWU-aHW9Dkg','nDpHhFjt5r0']},
    {t:'기억의 습작',a:'전람회',y:1994,v:['kRfqsYQSSvY','F3rOrGWVb3Q']},
-   {t:'난 행복해',a:'이소라',y:1995,v:['hlJAMOqPAwE','YVYDfxhLF9s']} ],
+   {t:'날 떠나지마',a:'박진영',y:1994,v:['P84Mr6oPe_k','3TyFJ_D7Uq8']} ],
  [ {t:'Tell Me',a:'원더걸스',y:2007,v:['BlHv3BbBv6A','3vVHy0XoIN4']},
    {t:'거짓말',a:'빅뱅',y:2007,v:['Y4RmVcKav9Q','2Cv3phvP8Ro']},
    {t:'Timeless',a:'SG워너비',y:2004,v:['qqoHyTAFIPs','a_0wpolY6bU']},
@@ -380,12 +381,12 @@ const SONGS=[
    {t:'좋은 날',a:'아이유',y:2010,v:['jeqdYqsrsA0','HbYNRUtShrI']},
    {t:'우주를 줄게',a:'볼빨간사춘기',y:2016,v:['9U8uA702xrE','8DeV-Qax6as']},
    {t:'위잉위잉',a:'혁오',y:2014,v:['D6dqkvR4F9g','hr4GaRPX6cM']},
-   {t:'EVERYTHING',a:'검정치마',y:2016,v:['jb1FCdkadlo','HXV5aZaBLDo']} ],
+   {t:'아메리카노',a:'10CM',y:2010,v:['30G_SMoAr24','tTXl1xJ0de4']} ],
  [ {t:'Dynamite',a:'방탄소년단',y:2020,v:['gdZLi9oWNZg','BflFNMl_UWY']},
    {t:'Hype Boy',a:'NewJeans',y:2022,v:['11cta61wi0g','LoyJ0VLU7ts']},
-   {t:'사랑은 늘 도망가',a:'임영웅',y:2021,v:['Jr_2uyCJVUc','LKQ-18LoFQk']},
+   {t:'LOVE DIVE',a:'IVE',y:2022,v:['Y8JFxS1HlDo','8AMBslo1zng']},
    {t:'신호등',a:'이무진',y:2021,v:['SK6Sm2Ki9tI','KP-Hq7cii7Y']},
-   {t:'NO PAIN',a:'실리카겔',y:2022,v:['JaIMSzE5yLA','ocfjbyD_37U']} ]
+   {t:'Love Lee',a:'AKMU(악뮤)',y:2023,v:['EIz09kLzN9k','fx227oTnnPc']} ]
 ];
 const Q=[];
 for(let l=0;l<5;l++)for(let e=0;e<5;e++)Q.push({id:e+'-'+l,e,l,no:l*5+e+1,...SONGS[e][l]});
@@ -393,8 +394,8 @@ const byId=Object.fromEntries(Q.map(q=>[q.id,q]));
 const SCREEN=location.hash==='#screen';
 
 /* ================= 저장 ================= */
-const KEY='musicQuiz.state.v2',LKEY='musicQuiz.live.v2';
-const blank=()=>({q:{},adj:[0,0,0,0],names:['1팀','2팀','3팀','4팀'],paused:false,media:{},ok:{},popDelay:3});
+const KEY='musicQuiz.state.v3',LKEY='musicQuiz.live.v3';
+const blank=()=>({q:{},adj:[0,0],names:['1팀','2팀'],paused:false,media:{},ok:{},popDelay:3});
 const rd=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let S=Object.assign(blank(),rd(KEY)||{});
@@ -409,7 +410,7 @@ const total=t=>earned(t)+(+S.adj[t]||0);
 const pad=n=>String(n).padStart(2,'0');
 
 /* ================= 렌더 ================= */
-const prevScore=[null,null,null,null];
+const prevScore=[null,null];
 function render(){renderBoard();renderTop();renderScores();if(cur)renderModal();if(SCREEN)renderLive()}
 function dot(id){const o=S.ok[id];return o===true?'ok':o===false?'fail':''}
 function renderBoard(){
@@ -434,26 +435,26 @@ function renderBoard(){
   $('board').innerHTML=h;
 }
 function ranking(){
-  const arr=[0,1,2,3].map(t=>({t,s:total(t)})).sort((a,b)=>b.s-a.s||a.t-b.t);
+  const arr=TEAMS.map(t=>({t,s:total(t)})).sort((a,b)=>b.s-a.s||a.t-b.t);
   let rk=0,prev=null;arr.forEach((x,i)=>{if(x.s!==prev){rk=i+1;prev=x.s}x.rk=rk});
   return arr;
 }
 function renderTop(){
   const n=Q.filter(q=>S.q[q.id]&&S.q[q.id].status==='done').length;
   $('doneN').textContent=n;$('pct').textContent=Math.round(n/25*100)+'%';$('pbar').style.width=(n/25*100)+'%';
-  const any=[0,1,2,3].some(t=>total(t)!==0);
+  const any=TEAMS.some(t=>total(t)!==0);
   $('rank').innerHTML=ranking().map(x=>`<li class="${any&&x.rk===1?'first':''}" style="--tc:${TC[x.t]}"><span class="rk">${x.rk}위</span><span class="nm">${esc(S.names[x.t])}</span><span class="sc disp">${x.s}</span></li>`).join('');
   $('pauseBtn').classList.toggle('on',S.paused);$('pauseOv').hidden=!S.paused;
 }
 function renderScores(){
   const rk=Object.fromEntries(ranking().map(x=>[x.t,x.rk]));
-  const any=[0,1,2,3].some(t=>total(t)!==0);
-  $('scores').innerHTML=[0,1,2,3].map(t=>`<div class="team" style="--tc:${TC[t]}">
+  const any=TEAMS.some(t=>total(t)!==0);
+  $('scores').innerHTML=TEAMS.map(t=>`<div class="team" style="--tc:${TC[t]}">
     ${any?`<span class="trk">${rk[t]}위</span>`:''}
     <div class="tname" ${SCREEN?'':'contenteditable="plaintext-only" title="눌러서 팀 이름 변경"'} spellcheck="false" data-name="${t}">${esc(S.names[t])}</div>
     <div class="tsc disp" id="sc${t}">${total(t)}<small>점</small></div>
     <div class="tsub">${SCREEN?'':`<button class="mini" data-adj="${t}" data-v="-10">−10</button><button class="mini" data-adj="${t}" data-v="10">+10</button><button class="mini" data-edit="${t}">점수 수정</button>`}<span>문제 ${earned(t)} · 조정 ${S.adj[t]>0?'+':''}${S.adj[t]}</span></div></div>`).join('');
-  [0,1,2,3].forEach(t=>{const v=total(t);if(prevScore[t]!==null&&prevScore[t]!==v){const el=$('sc'+t);el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')}prevScore[t]=v});
+  TEAMS.forEach(t=>{const v=total(t);if(prevScore[t]!==null&&prevScore[t]!==v){const el=$('sc'+t);el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')}prevScore[t]=v});
 }
 
 /* ================= 대화상자 ================= */
@@ -651,7 +652,7 @@ function fillEdit(){
 function renderModal(){
   const r=S.q[cur]||{status:'open',teams:{},wrong:false},done=r.status==='done';
   const st=$('mSt');st.hidden=!done;st.textContent=Object.keys(r.teams).length?'완료':'완료 · 정답자 없음';
-  $('mTeams').innerHTML=[0,1,2,3].map(t=>{const on=t in r.teams;return `<div class="tm ${on?'on':''}" style="--tc:${TC[t]}">
+  $('mTeams').innerHTML=TEAMS.map(t=>{const on=t in r.teams;return `<div class="tm ${on?'on':''}" style="--tc:${TC[t]}">
     <button class="tbtn" data-t="${t}" aria-pressed="${on}">${esc(S.names[t])}<small>${on?'정답 ✓ (누르면 취소)':'정답 기록'}</small></button>
     ${on?`<label>점수 <input type="number" step="5" data-p="${t}" value="${+r.teams[t]}"></label>`:''}</div>`}).join('');
   $('reopen').hidden=!done;$('doneBtn').hidden=done;
