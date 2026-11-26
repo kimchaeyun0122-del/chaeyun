@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>시대별 음악 퀴즈</title>
+<title>팀 워크샵 게임</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -226,6 +226,153 @@ body.screen .card:hover{transform:none;box-shadow:0 6px 18px rgba(0,0,0,.35)}
 @media(max-height:860px){.card .meta{display:none}.card{justify-content:center}.card .no{flex:1;display:grid;place-items:center}.keys{display:none}}
 @media(max-width:1100px){body{height:auto;min-height:100vh}.board{grid-template-rows:auto repeat(5,minmax(84px,1fr))}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------- 공통 상단 · 화면 ---------- */
+.top{grid-template-columns:auto minmax(0,1fr) auto!important}
+.tabs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.tabs button{min-height:52px;padding:4px 16px;border-radius:14px;border:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;transition:background .15s}
+.tabs button small{font-size:12px;color:var(--mute)}
+.tabs button b{font-size:16px}
+.tabs button:hover{background:#1e2552}
+.tabs button.on{background:linear-gradient(180deg,#ffd166,#f4a93a);color:#1a1300;border-color:transparent}
+.tabs button.on small{color:#4a3800}
+.mini{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.mini i{font-style:normal;font-size:12px;color:var(--mute)}
+.mt{display:flex;flex-direction:column;align-items:center;padding:4px 14px;border-radius:12px;border:1px solid color-mix(in srgb,var(--tc) 60%,transparent);background:color-mix(in srgb,var(--tc) 14%,#10142f);line-height:1.1}
+.mt b{font-size:13px;color:var(--tc)}.mt span{font-size:26px}
+.mt.lead{box-shadow:0 0 0 2px var(--l2),0 0 18px rgba(255,209,102,.35)}
+.view{display:none}
+.view.on{display:flex;flex-direction:column;flex:1;min-height:0;overflow:auto}
+#v-g1.on{overflow:visible}
+.g1bar{display:flex;align-items:center;gap:clamp(10px,1.6vw,24px);flex-wrap:wrap;padding:8px max(2vw,16px) 0}
+.gname{font-size:clamp(18px,1.5vw,24px);color:#fff}
+.g1bar .stats{flex:1;min-width:260px}
+.lead{font-size:16px;color:#c9cdf5;margin:0 0 14px}
+.htitle{font-size:clamp(32px,3vw,48px);margin:0 0 6px;line-height:1.05}
+.rule{font-size:15px;color:#c9cdf5;margin:8px 0}
+.rule.small{font-size:13px;color:var(--mute)}
+.btn.big{min-height:60px;font-size:18px;padding:0 26px}
+.tbig{min-height:60px;font-size:18px;padding:0 22px;border-color:var(--tc);background:color-mix(in srgb,var(--tc) 22%,var(--panel));color:#fff}
+.tbig:hover:not(:disabled){background:color-mix(in srgb,var(--tc) 35%,var(--panel))}
+.tbig.on,.btn.on{background:var(--tc,#6f7fe0);color:#0b0d20;border-color:transparent}
+.linkb{color:#9fb5ff;text-decoration:underline;font-size:13px;padding:0}
+
+/* ---------- 총점판 ---------- */
+.home{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);gap:clamp(16px,3vw,48px);padding:clamp(16px,3vh,40px) max(3vw,16px);align-items:start;max-width:1500px;width:100%;margin:0 auto}
+.tot{width:100%;border-collapse:separate;border-spacing:0 8px}
+.tot th,.tot td{padding:10px 14px;text-align:left}
+.tot thead th{font-size:clamp(18px,1.6vw,26px);color:var(--tc,var(--mute));font-weight:900}
+.tot tbody th{font-size:18px;background:var(--panel);border-radius:14px 0 0 14px;border:1px solid var(--line);border-right:0}
+.tot tbody th small{display:block;font-size:13px;color:var(--mute);font-weight:500}
+.tot tbody td{background:var(--panel);border:1px solid var(--line);border-left:0}
+.tot tbody td:last-child{border-radius:0 14px 14px 0}
+.sc-in{width:100%;max-width:180px;min-height:52px;border-radius:12px;border:1px solid var(--line);background:#0b0e26;color:#fff;font:400 30px "Black Han Sans","Noto Sans KR";text-align:right;padding:0 12px}
+.src{display:block;font-size:12px;color:var(--mute);margin-top:4px}
+.tot tfoot th{font-size:22px;padding-top:16px}
+.tot .sum{font-size:clamp(44px,5vw,80px);color:var(--tc);padding-top:10px;line-height:1}
+.tot .sum small{font-size:.35em;color:var(--mute);margin-left:4px;font-family:"Noto Sans KR"}
+.leader{font-size:clamp(22px,2vw,32px);color:var(--l2);margin-top:8px}
+.side h3{margin:18px 0 10px;font-size:16px;color:var(--mute)}
+.side h3:first-child{margin-top:4px}
+.gcards{display:grid;gap:10px}
+.gcard{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;gap:2px 14px;text-align:left;padding:14px 16px;border-radius:16px;background:var(--panel);border:1px solid var(--line);transition:transform .15s,border-color .15s}
+.gcard:hover{transform:translateY(-2px);border-color:var(--l2)}
+.gcard small{grid-row:1/3;align-self:center;font-size:13px;color:#1a1300;background:var(--l2);border-radius:10px;padding:6px 10px;font-weight:900}
+.gcard b{font-size:19px}.gcard span{font-size:13px;color:var(--mute)}
+.gcard em{grid-column:2;font-style:normal;font-size:13px;color:var(--l0);font-weight:700}
+.names{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.names label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
+.names input{min-height:48px;border-radius:12px;border:1px solid var(--line);background:#0b0e26;color:#fff;font:700 18px "Noto Sans KR";padding:0 12px}
+.hbtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+
+/* ---------- 게임 2 ---------- */
+.g2{flex:1;min-height:0;display:grid;grid-template-columns:150px minmax(0,1fr) 280px;gap:16px;padding:14px max(2vw,16px)}
+.qlist{display:flex;flex-direction:column;gap:8px;min-height:0}
+.ql-h{font-size:13px;color:var(--mute)}
+.qgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.qb{min-height:44px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-weight:900;font-size:16px}
+.qb.won{background:var(--tc);color:#0b0d20;border-color:transparent}
+.qb.none{background:#2a2f55;color:#9aa2d6}
+.qb.cur{outline:3px solid #fff;outline-offset:1px}
+.stage{display:flex;flex-direction:column;gap:10px;min-height:0}
+.stbar{display:flex;align-items:center;gap:12px}
+.qn{font-size:clamp(30px,3vw,48px);line-height:1}
+.tag.step{background:var(--l2);color:#1a1300}.tag.step.s1{background:var(--l1)}.tag.step.s2{background:var(--l0)}
+.prog2{color:var(--mute);font-weight:700}
+.sp{flex:1}
+.photo{position:relative;flex:1;min-height:260px;border-radius:20px;overflow:hidden;background:#05060f;border:1px solid var(--line);display:grid;place-items:center}
+.photo img{width:100%;height:100%;object-fit:cover;display:block}
+.photo.reveal img{object-fit:contain}
+.ansbox{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);padding:12px 30px;border-radius:18px;background:rgba(8,10,28,.88);border:2px solid var(--l2);text-align:center;animation:pop .3s;max-width:90%}
+.ansbox[hidden]{display:none}
+.ansbox span{display:block;font-size:14px;color:var(--l2);font-weight:900}
+.ansbox b{display:block;font-size:clamp(36px,4.6vw,72px);line-height:1.1;color:#fff}
+.ansbox em{display:block;font-style:normal;font-size:16px;color:#c9cdf5}
+.g2ctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.award{display:flex;gap:10px;flex-wrap:wrap;flex:1;justify-content:center}
+.side2{display:flex;flex-direction:column;gap:10px}
+.tscore,.final{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ts{padding:12px;border-radius:14px;border:1px solid var(--tc);background:color-mix(in srgb,var(--tc) 16%,#10142f);text-align:center}
+.ts b{display:block;color:var(--tc);font-size:15px}.ts span{font-size:42px;line-height:1.1}
+
+/* ---------- 게임 3 ---------- */
+.g3{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px;padding:14px max(2vw,16px)}
+.g3main{flex:1;min-height:0;display:grid;place-items:center;border-radius:24px;background:linear-gradient(180deg,#121735,#0c1029);border:1px solid var(--line);padding:clamp(14px,3vh,36px)}
+.g3c{width:min(1100px,100%);text-align:center;display:flex;flex-direction:column;align-items:center;gap:clamp(8px,1.6vh,18px)}
+.steps3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:100%}
+.steps3 div{padding:14px;border-radius:16px;background:var(--panel);border:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
+.steps3 b{font-family:"Black Han Sans";font-size:28px;color:var(--l2)}.steps3 span{font-weight:900;font-size:18px}.steps3 small{color:#c9cdf5;font-size:14px}
+.rps{font-size:clamp(36px,6vh,72px);color:#fff;min-height:1.2em}
+.row3{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.who{font-size:clamp(22px,3vh,36px);color:var(--tc)}
+.big3{font-size:clamp(36px,7vh,84px);line-height:1.1;color:#fff}
+.word{font-size:clamp(56px,13vh,150px);line-height:1.05;color:var(--l2);text-shadow:0 0 40px rgba(255,209,102,.4);word-break:keep-all}
+.word.sm{font-size:clamp(36px,7vh,80px)}
+.word.hid{color:#3a4170;text-shadow:none;font-size:clamp(22px,3vh,32px)}
+.runners{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:100%}
+.rn{position:relative;overflow:hidden;padding:12px;border-radius:16px;background:var(--panel);border:1px solid var(--line);display:flex;align-items:baseline;justify-content:center;gap:8px}
+.rn b{font-size:18px}.rn span{font-size:clamp(36px,6vh,64px);line-height:1}.rn small{color:var(--mute)}
+.rn i{position:absolute;left:0;bottom:0;height:6px;background:var(--l2);transition:width 1s linear}
+.rn.now{border-color:var(--l2);box-shadow:0 0 0 2px var(--l2),0 0 30px rgba(255,209,102,.3)}
+.rn.done{opacity:.45}
+.g3foot{display:flex;flex-direction:column;gap:8px}
+.ox{width:100%;border-collapse:collapse;font-size:15px}
+.ox th,.ox td{border:1px solid var(--line);padding:4px;text-align:center}
+.ox thead th{color:var(--mute);font-weight:700;font-size:13px}
+.ox tbody th{color:var(--tc);font-weight:900;white-space:nowrap;padding:4px 10px}
+.ox .pts{color:var(--tc);font-size:24px}
+.ox-b{width:100%;min-height:36px;border-radius:8px;font-weight:900;font-size:18px}
+.ox-b.o{background:var(--tc);color:#0b0d20}.ox-b.ng{color:#ff8a98}
+.ox-b.cur{outline:2px solid #fff}
+.g3tools{display:flex;gap:10px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+.jump{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)}
+.jump select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:#0b0e26;color:#fff;font:500 15px "Noto Sans KR";padding:0 8px}
+
+/* ---------- 상품 뽑기 ---------- */
+.draw{display:grid;grid-template-columns:minmax(280px,380px) minmax(0,1fr);gap:clamp(16px,3vw,40px);padding:clamp(16px,3vh,36px) max(3vw,16px);flex:1;min-height:0}
+.dleft{display:flex;flex-direction:column;gap:10px}
+.plabel{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mute)}
+.plabel textarea{border-radius:12px;border:1px solid var(--line);background:#0b0e26;color:#fff;font:500 16px/1.6 "Noto Sans KR";padding:10px 12px;resize:vertical}
+.dord{font-size:15px;line-height:2.2}
+.chipn{padding:4px 10px;border-radius:99px;background:color-mix(in srgb,var(--tc) 25%,var(--panel));border:1px solid var(--tc);font-weight:700;white-space:nowrap}
+.pk{padding:10px 12px;border-radius:12px;border:1px solid var(--tc);background:color-mix(in srgb,var(--tc) 12%,#10142f);font-size:15px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.pk b{color:var(--tc);margin-right:4px}.pk span{padding:2px 10px;border-radius:99px;background:rgba(255,255,255,.08)}.pk em{color:var(--mute);font-style:normal}
+.dright{display:flex;flex-direction:column;gap:14px;min-height:0}
+.turn{font-size:clamp(24px,2.6vw,40px);color:#fff}
+.turn span{color:var(--tc)}
+.envs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;align-content:start}
+.env{position:relative;aspect-ratio:4/3;perspective:800px;border-radius:16px;background:none;padding:0}
+.env .f,.env .bk{position:absolute;inset:0;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;backface-visibility:hidden;transition:transform .6s}
+.env .f{background:linear-gradient(160deg,#ff8c42,#ff4d8d);font-size:48px;color:#fff;box-shadow:0 8px 20px rgba(0,0,0,.4);border:2px solid rgba(255,255,255,.25)}
+.env .f::after{content:"";position:absolute;inset:10px;border:2px dashed rgba(255,255,255,.35);border-radius:10px}
+.env .bk{transform:rotateY(180deg);background:var(--tc,#6f7fe0);color:#0b0d20;padding:10px;text-align:center}
+.env .bk b{font-size:18px;line-height:1.25;word-break:keep-all}.env .bk small{font-weight:900;margin-top:4px}
+.env.open .f{transform:rotateY(180deg)}.env.open .bk{transform:rotateY(360deg)}
+.env:not(:disabled):hover .f{transform:translateY(-4px) rotate(-2deg)}
+.env:disabled{cursor:default;opacity:1}
+
+@media(max-width:1100px){.home,.draw{grid-template-columns:minmax(0,1fr)}.g2{grid-template-columns:minmax(0,1fr)}.qgrid{grid-template-columns:repeat(10,1fr)}.photo{min-height:50vh}.top{grid-template-columns:minmax(0,1fr) auto!important}.tabs{grid-column:1/-1;order:3}}
+@media(max-width:700px){.steps3,.runners{grid-template-columns:minmax(0,1fr)}.ox{font-size:12px}.tabs button{padding:4px 10px}}
 </style>
 </head>
 <body>
@@ -235,29 +382,115 @@ body.screen .card:hover{transform:none;box-shadow:0 6px 18px rgba(0,0,0,.35)}
     <svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff4d8d"/><stop offset=".5" stop-color="#ffd166"/><stop offset="1" stop-color="#35e0a1"/></linearGradient></defs>
       <rect width="48" height="48" rx="12" fill="#151a3a" stroke="#2a3166"/>
       <g fill="url(#g)"><rect x="8" y="20" width="5" height="20" rx="2"/><rect x="15.5" y="10" width="5" height="30" rx="2"/><rect x="23" y="16" width="5" height="24" rx="2"/><rect x="30.5" y="7" width="5" height="33" rx="2"/><rect x="38" y="24" width="3.5" height="16" rx="1.7"/></g></svg>
-    <div><h1 class="disp">시대별 음악 퀴즈</h1><div class="sub" id="subt">80년대 → 20년대 · 2팀 대항전</div></div>
+    <div><h1 class="disp">팀 워크샵 게임</h1><div class="sub" id="subt">게임 3개 점수 합산 · 2팀 대항전</div></div>
   </div>
-  <div class="stats">
-    <div class="stat"><b class="disp" id="totN">30</b><span>총 문제</span></div>
-    <div class="stat"><b class="disp" id="doneN">0</b><span>진행 완료</span></div>
-    <div class="prog"><div class="progtxt"><span>게임 진행률</span><b class="disp" id="pct">0%</b></div><div class="bar"><i id="pbar"></i></div></div>
-  </div>
-  <ol class="rank" id="rank" aria-label="현재 팀 순위"></ol>
-  <div class="tools host-only">
-    <button class="btn" id="screenBtn" title="프로젝터용 참가자 화면을 새 창으로 엽니다">참가자 화면 열기</button>
-    <button class="btn" id="chk">영상 점검</button>
-    <button class="btn" id="pauseBtn">일시정지</button>
-    <button class="btn danger" id="resetAll">전체 초기화</button>
-  </div>
+  <nav class="tabs host-only" id="tabs" aria-label="게임 이동">
+    <button data-go="home"><small>시작·결과</small><b>총점판</b></button>
+    <button data-go="g1"><small>게임 1</small><b>음악 퀴즈</b></button>
+    <button data-go="g2"><small>게임 2</small><b>사진 퀴즈</b></button>
+    <button data-go="g3"><small>게임 3</small><b>캐치마인드</b></button>
+    <button data-go="draw"><small>마무리</small><b>상품 뽑기</b></button>
+  </nav>
+  <div class="mini" id="mini" aria-label="현재 총점"></div>
 </header>
 
-<main>
-  <div class="frame"><div class="board" id="board"></div></div>
-  <div class="hint"><span id="chkmsg">카드 오른쪽 아래 점: 초록 = 재생 확인됨 · 빨강 = 재생 불가 · 회색 = 아직 확인 전 (시작 전에 ‘영상 점검’을 한 번 눌러 두세요)</span><span class="host-only">진행 상황은 이 브라우저에 자동 저장됩니다</span></div>
-</main>
+<!-- 총점판 -->
+<section class="view" id="v-home">
+  <div class="home">
+    <div class="hcol">
+      <h2 class="disp htitle">총점판</h2>
+      <p class="lead">게임을 진행하면 점수가 <b>자동으로</b> 채워집니다. 고칠 점수가 있으면 숫자 칸을 눌러 직접 입력하세요.</p>
+      <table class="tot" id="totTbl"></table>
+      <div class="leader disp" id="leader"></div>
+    </div>
+    <div class="hcol side">
+      <h3>진행 순서</h3>
+      <div class="gcards" id="gcards"></div>
+      <h3>팀 이름</h3>
+      <div class="names"><label>첫째 팀 <input id="n0" maxlength="12"></label><label>둘째 팀 <input id="n1" maxlength="12"></label></div>
+      <div class="hbtns"><button class="btn primary" data-go="draw">상품 뽑기로 →</button><button class="btn danger" id="resetEvery">모든 게임 초기화</button></div>
+    </div>
+  </div>
+</section>
 
-<section class="scores" id="scores" aria-label="팀별 실시간 점수판"></section>
-<footer><span id="diag"></span> 음원: YouTube 공식 영상(공식 뮤직비디오·음원 채널)을 YouTube 플레이어로 재생합니다. 파일을 저장하거나 배포하지 않습니다. 인터넷 연결이 필요합니다.</footer>
+<!-- 게임 1: 음악 퀴즈 -->
+<section class="view" id="v-g1">
+  <div class="g1bar">
+    <div class="gname disp">게임 1 · 시대별 음악 퀴즈</div>
+    <div class="stats">
+      <div class="stat"><b class="disp" id="totN">30</b><span>총 문제</span></div>
+      <div class="stat"><b class="disp" id="doneN">0</b><span>진행 완료</span></div>
+      <div class="prog"><div class="progtxt"><span>진행률</span><b class="disp" id="pct">0%</b></div><div class="bar"><i id="pbar"></i></div></div>
+    </div>
+    <ol class="rank" id="rank" aria-label="게임 1 팀 순위"></ol>
+    <div class="tools host-only">
+      <button class="btn" id="screenBtn" title="프로젝터용 참가자 화면을 새 창으로 엽니다">참가자 화면</button>
+      <button class="btn" id="chk">영상 점검</button>
+      <button class="btn" id="pauseBtn">일시정지</button>
+      <button class="btn danger" id="resetAll">게임 1 초기화</button>
+    </div>
+  </div>
+  <main>
+    <div class="frame"><div class="board" id="board"></div></div>
+    <div class="hint"><span id="chkmsg">카드 오른쪽 아래 점: 초록 = 재생 확인됨 · 빨강 = 재생 불가 · 회색 = 아직 확인 전 (시작 전에 ‘영상 점검’을 한 번 눌러 두세요)</span><span class="host-only">진행 상황은 이 브라우저에 자동 저장됩니다</span></div>
+  </main>
+  <section class="scores" id="scores" aria-label="게임 1 점수판"></section>
+  <footer><span id="diag"></span> 음원: YouTube 공식 영상을 YouTube 플레이어로 재생합니다. 인터넷 연결이 필요합니다.</footer>
+</section>
+
+<!-- 게임 2: 사진 퀴즈 -->
+<section class="view" id="v-g2">
+  <div class="g2">
+    <aside class="qlist"><div class="ql-h">문제 선택</div><div class="qgrid" id="g2list"></div></aside>
+    <div class="stage">
+      <div class="stbar"><span class="disp qn" id="g2qn">Q1</span><span class="tag step" id="g2step"></span><span class="sp"></span><span class="prog2" id="g2prog"></span></div>
+      <div class="photo" id="g2photo"><img id="g2img" alt="확대 사진"><div class="ansbox" id="g2ans" hidden><span>정답</span><b class="disp" id="g2ansT"></b><em id="g2who"></em></div></div>
+      <div class="g2ctl">
+        <button class="btn" id="g2back">← 이전</button>
+        <div class="award" id="g2award"></div>
+        <button class="btn primary big" id="g2next">다음 →</button>
+      </div>
+    </div>
+    <aside class="side2">
+      <div class="gname disp">게임 2 · 확대 사진 퀴즈</div>
+      <p class="rule">힌트 1(초확대)에서 맞히면 <b>3점</b>, 힌트 2(조금 축소)에서 맞히면 <b>2점</b>. 먼저 맞힌 조 버튼을 누르면 점수가 들어가고 정답이 공개됩니다.</p>
+      <div class="tscore" id="g2score"></div>
+      <p class="rule small">키보드: → 다음 단계 · ← 이전 단계</p>
+      <button class="btn" id="g2reset">게임 2 초기화</button>
+      <button class="btn primary" data-go="home">게임 2 끝 → 총점판</button>
+    </aside>
+  </div>
+</section>
+
+<!-- 게임 3: 캐치마인드 -->
+<section class="view" id="v-g3">
+  <div class="g3">
+    <div class="g3main" id="g3main"></div>
+    <div class="g3foot">
+      <table class="ox" id="g3tbl"></table>
+      <div class="g3tools"><label class="jump">문제 바로가기 <select id="g3jump"></select></label><button class="btn" id="g3reset">게임 3 초기화</button><button class="btn primary" data-go="home">게임 3 끝 → 총점판</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- 상품 뽑기 -->
+<section class="view" id="v-draw">
+  <div class="draw">
+    <div class="dleft">
+      <h2 class="disp htitle">상품 뽑기</h2>
+      <p class="lead">총점 <b>1위 조부터</b> 번갈아 제비를 하나씩 뽑습니다.</p>
+      <label class="plabel">상품 목록 (한 줄에 하나씩)
+        <textarea id="prizes" rows="8" placeholder="예)&#10;커피 기프티콘&#10;치킨 기프티콘&#10;문화상품권 1만원"></textarea></label>
+      <button class="btn primary" id="mkEnv">제비 만들기 (섞기)</button>
+      <div id="dorder"></div>
+      <div id="dpicks"></div>
+    </div>
+    <div class="dright">
+      <div class="turn disp" id="turn"></div>
+      <div class="envs" id="envs"></div>
+    </div>
+  </div>
+</section>
 
 <!-- 문제 팝업 (진행자) -->
 <div class="ov" id="ov" hidden>
@@ -401,11 +634,14 @@ const byId=Object.fromEntries(Q.map(q=>[q.id,q]));
 const SCREEN=location.hash==='#screen';
 
 /* ================= 저장 ================= */
-const KEY='musicQuiz.state.v4',LKEY='musicQuiz.live.v4';
-const blank=()=>({q:{},adj:[0,0],names:['1팀','2팀'],paused:false,media:{},ok:{},popDelay:3});
+const KEY='workshopGames.state.v1',LKEY='workshopGames.live.v1';
+const blank=()=>({q:{},adj:[0,0],names:['A조','B조'],paused:false,media:{},ok:{},popDelay:3,view:'home',
+  g2:{res:{},cur:0,stage:0},g3:{first:null,team:null,i:0,phase:'start',res:[Array(10).fill(null),Array(10).fill(null)]},
+  ovr:{g1:[null,null],g2:[null,null],g3:[null,null]},draw:{prizes:'',env:[],open:{},order:null}});
 const rd=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-let S=Object.assign(blank(),rd(KEY)||{});
+function fixS(o){const d=blank();const s=Object.assign(d,o||{});for(const k of ['g2','g3','ovr','draw'])s[k]=Object.assign(blank()[k],(o||{})[k]||{});return s}
+let S=fixS(rd(KEY));
 const save=()=>wr(KEY,S);
 let LIVE={cur:null,reveal:false,play:null};
 const pushLive=p=>{LIVE=Object.assign(LIVE,p,{ts:Date.now()});wr(LKEY,LIVE)};
@@ -418,7 +654,7 @@ const pad=n=>String(n).padStart(2,'0');
 
 /* ================= 렌더 ================= */
 const prevScore=[null,null];
-function render(){renderBoard();renderTop();renderScores();if(cur)renderModal();if(SCREEN)renderLive()}
+function render(){renderBoard();renderTop();renderScores();if(cur)renderModal();if(SCREEN)renderLive();if(typeof renderShared==='function')renderShared()}
 function dot(id){const o=S.ok[id];return o===true?'ok':o===false?'fail':''}
 function renderBoard(){
   let h='<div></div>'+ERAS.map(e=>`<div class="eh disp">${e}</div>`).join('');
@@ -716,9 +952,9 @@ $('scores').addEventListener('focusout',e=>{const t=e.target.dataset.name;if(t==
 $('pauseBtn').onclick=()=>{S.paused=!S.paused;if(S.paused)stopPlay(false);save();render();if(cur)setStat()};
 $('resume').onclick=()=>{S.paused=false;save();render();if(cur)setStat()};
 $('resetAll').onclick=async()=>{
-  if(!await ask('전체 게임을 초기화할까요?\n모든 문제 기록, 팀 점수, 조정 점수가 삭제됩니다.\n(팀 이름과 영상 설정은 유지)',{ok:'전체 초기화',danger:true}))return;
+  if(!await ask('게임 1(음악 퀴즈)을 초기화할까요?\n음악 퀴즈의 문제 기록과 점수가 삭제됩니다.\n(다른 게임 점수와 영상 설정은 유지)',{ok:'게임 1 초기화',danger:true}))return;
   if(!await ask('정말 초기화합니다. 되돌릴 수 없습니다.',{ok:'초기화 실행',danger:true}))return;
-  const keep={names:S.names,media:S.media,ok:S.ok,popDelay:S.popDelay};S=Object.assign(blank(),keep);save();closeQ();render();toast('전체 게임 초기화 완료');
+  S.q={};S.adj=[0,0];S.ovr.g1=[null,null];S.paused=false;save();closeQ();render();toast('게임 1 초기화 완료');
 };
 $('screenBtn').onclick=()=>{
   const w=window.open(location.href.split('#')[0]+'#screen','quizScreen','popup=yes,width=1280,height=760');
@@ -727,7 +963,8 @@ $('screenBtn').onclick=()=>{
 };
 document.addEventListener('keydown',e=>{
   if(!$('cf').hidden||SCREEN)return;
-  if(e.target.matches('input,[contenteditable]'))return;
+  if(e.target.matches('input,textarea,select,[contenteditable]'))return;
+  if(typeof onKeyView==='function'&&onKeyView(e))return;
   if(cur){
     if(e.key==='Escape'){closeQ();return}
     const m={'1':1,'2':3,'3':15}[e.key];if(m){const b=document.querySelector(`.play[data-s="${m}"]`);if(!b.disabled)play(m);return}
@@ -735,9 +972,237 @@ document.addEventListener('keydown',e=>{
   }
 });
 window.addEventListener('storage',e=>{
-  if(e.key===KEY){S=Object.assign(blank(),rd(KEY)||{});render()}
+  if(e.key===KEY){S=fixS(rd(KEY));render()}
   if(e.key===LKEY&&SCREEN){LIVE=Object.assign({cur:null,reveal:false,play:null},rd(LKEY)||{});render()}
 });
+
+/* ================= 공통: 화면 이동 · 총점 ================= */
+const GAMES=[{k:'g1',n:'게임 1',t:'시대별 음악 퀴즈',d:'노래 1·3·15초 듣고 맞히기'},{k:'g2',n:'게임 2',t:'확대 사진 퀴즈',d:'음식 확대 사진 보고 맞히기'},{k:'g3',n:'게임 3',t:'캐치마인드',d:'릴레이 그림 퀴즈'}];
+const FOOD=['핫도그','짜장면','후라이드 치킨','삼계탕','피자','두바이 쫀득쿠키','약과','김치','햄버거','메밀소바','잡채','닭발','계란말이','스테이크','까르보나라','족발','굴','간장게장','김밥','오징어순대'];
+const WORDS=[['롤러코스터','소방차','피라미드','야근','은하수','조영탁 사장님','갑오징어','코인노래방','브레인스토밍','다이어트'],
+             ['등대','낙하산','자유의 여신상','문주희 실장님','블랙홀','범죄도시','메아리','주먹밥','나침반','텀블러']];
+const autoScore=(g,t)=>g==='g1'?earned(t)+(+S.adj[t]||0):g==='g2'?Object.values(S.g2.res).reduce((a,r)=>a+(r&&r.team===t?+r.pts||0:0),0):S.g3.res[t].filter(v=>v===true).length*20;
+const gScore=(g,t)=>S.ovr[g][t]!==null&&S.ovr[g][t]!==undefined&&S.ovr[g][t]!==''?+S.ovr[g][t]:autoScore(g,t);
+const grand=t=>GAMES.reduce((a,g)=>a+gScore(g.k,t),0);
+function go(v){
+  if(SCREEN)v='g1';
+  if(v!=='g1'&&cur)closeQ();
+  if(v!=='g3')stopRelay();
+  S.view=v;save();
+  document.querySelectorAll('.view').forEach(el=>el.classList.toggle('on',el.id==='v-'+v));
+  document.querySelectorAll('#tabs [data-go]').forEach(b=>b.classList.toggle('on',b.dataset.go===v));
+  renderShared();window.scrollTo(0,0);
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
+function renderShared(){
+  const v=S.view;
+  const tt=TEAMS.map(t=>grand(t)),lead=tt[0]===tt[1]?-1:(tt[0]>tt[1]?0:1);
+  $('mini').innerHTML=TEAMS.map(t=>`<span class="mt ${lead===t?'lead':''}" style="--tc:${TC[t]}"><b>${esc(S.names[t])}</b><span class="disp">${tt[t]}</span></span>`).join('<i>총점</i>');
+  if(v==='home')renderHome();if(v==='g2')renderG2();if(v==='g3')renderG3();if(v==='draw')renderDraw();
+}
+function gStatus(k){
+  if(k==='g1'){const n=Q.filter(q=>S.q[q.id]&&S.q[q.id].status==='done').length;return n?`${n}/${NQ} 문제 완료`:'시작 전'}
+  if(k==='g2'){const n=Object.keys(S.g2.res).length;return n?`${n}/20 문제 완료`:'시작 전'}
+  const n=S.g3.res[0].concat(S.g3.res[1]).filter(v=>v!==null).length;return n?`${n}/20 문제 완료`:'시작 전';
+}
+function renderHome(){
+  const tt=TEAMS.map(grand);
+  let h=`<thead><tr><th>게임</th>${TEAMS.map(t=>`<th style="--tc:${TC[t]}">${esc(S.names[t])}</th>`).join('')}</tr></thead><tbody>`;
+  for(const g of GAMES){
+    h+=`<tr><th><small>${g.n}</small>${g.t}</th>${TEAMS.map(t=>{const o=S.ovr[g.k][t];const man=o!==null&&o!==undefined&&o!=='';
+      return `<td><input type="number" inputmode="numeric" class="sc-in" data-g="${g.k}" data-t="${t}" value="${gScore(g.k,t)}" aria-label="${g.n} ${esc(S.names[t])} 점수">
+        <span class="src">${man?`직접 입력 · <button class="linkb" data-auto="${g.k}:${t}">자동값(${autoScore(g.k,t)})으로</button>`:'자동 계산'}</span></td>`}).join('')}</tr>`;
+  }
+  h+=`</tbody><tfoot><tr><th>합계</th>${TEAMS.map(t=>`<td class="disp sum" style="--tc:${TC[t]}">${tt[t]}<small>점</small></td>`).join('')}</tr></tfoot>`;
+  $('totTbl').innerHTML=h;
+  $('leader').textContent=tt[0]===tt[1]?(tt[0]?'현재 동점입니다':'게임을 시작해 볼까요?'):`현재 1위 · ${S.names[tt[0]>tt[1]?0:1]} (${Math.abs(tt[0]-tt[1])}점 차)`;
+  $('gcards').innerHTML=GAMES.map(g=>`<button class="gcard" data-go="${g.k}"><small>${g.n}</small><b>${g.t}</b><span>${g.d}</span><em>${gStatus(g.k)}</em></button>`).join('');
+  if(document.activeElement!==$('n0'))$('n0').value=S.names[0];if(document.activeElement!==$('n1'))$('n1').value=S.names[1];
+}
+$('totTbl').addEventListener('change',e=>{const i=e.target.closest('.sc-in');if(!i)return;
+  const v=i.value.trim();const g=i.dataset.g,t=+i.dataset.t;
+  S.ovr[g][t]=(v===''||+v===autoScore(g,t))?null:Math.round(+v);save();renderShared();toast('점수를 반영했습니다')});
+$('totTbl').addEventListener('click',e=>{const b=e.target.closest('[data-auto]');if(!b)return;const[g,t]=b.dataset.auto.split(':');S.ovr[g][+t]=null;save();renderShared()});
+['n0','n1'].forEach((id,t)=>$(id).addEventListener('change',e=>{S.names[t]=e.target.value.trim().slice(0,12)||(t?'B조':'A조');save();render()}));
+$('resetEvery').onclick=async()=>{
+  if(!await ask('모든 게임(1·2·3)의 기록과 점수, 상품 뽑기 결과를 지울까요?\n(팀 이름과 영상 설정은 유지)',{ok:'모두 초기화',danger:true}))return;
+  if(!await ask('정말 초기화합니다. 되돌릴 수 없습니다.',{ok:'초기화 실행',danger:true}))return;
+  const keep={names:S.names,media:S.media,ok:S.ok,popDelay:S.popDelay,view:'home',draw:Object.assign(blank().draw,{prizes:S.draw.prizes})};
+  S=Object.assign(blank(),keep);save();closeQ();stopRelay();render();toast('모든 게임을 초기화했습니다');
+};
+
+/* ================= 게임 2: 확대 사진 퀴즈 ================= */
+const STEPS=[{n:'힌트 1 · 초확대',p:3},{n:'힌트 2 · 조금 축소',p:2},{n:'정답 공개',p:0}];
+const img=(i,s)=>`food/q${pad(i+1)}_${s===2?'a':s+1}.jpg`;
+function preload(i){for(let s=0;s<3;s++){const im=new Image();im.src=img(i,s)}}
+function renderG2(){
+  const g=S.g2,i=g.cur,st=g.stage,r=g.res[i];
+  $('g2list').innerHTML=FOOD.map((_,k)=>{const x=g.res[k];const cls=x?(x.team===null?'none':'won'):'';
+    return `<button class="qb ${cls} ${k===i?'cur':''}" data-q="${k}" style="${x&&x.team!==null?`--tc:${TC[x.team]}`:''}">${k+1}</button>`}).join('');
+  $('g2qn').textContent='Q'+(i+1);$('g2prog').textContent=`${i+1} / 20`;
+  $('g2step').textContent=st<2?`${STEPS[st].n} · 맞히면 ${STEPS[st].p}점`:'정답 공개';
+  $('g2step').className='tag step s'+st;
+  const im=$('g2img');const src=img(i,st);if(im.getAttribute('src')!==src)im.src=src;
+  $('g2photo').classList.toggle('reveal',st===2);
+  $('g2ans').hidden=st!==2;$('g2ansT').textContent=FOOD[i];
+  $('g2who').textContent=r?(r.team===null?'아무도 못 맞혔어요':`${S.names[r.team]} 정답! +${r.pts}점`):'';
+  const p=st<2?STEPS[st].p:0;
+  $('g2award').innerHTML=st<2||r?TEAMS.map(t=>{const on=r&&r.team===t;
+      return `<button class="btn tbig ${on?'on':''}" data-aw="${t}" style="--tc:${TC[t]}">${esc(S.names[t])} ${on?`정답 ✓ (+${r.pts})`:`정답! +${r&&r.team!==null?r.pts:p}`}</button>`}).join('')+
+      `<button class="btn ${r&&r.team===null?'on':''}" data-aw="x">아무도 못 맞힘</button>`
+    :`<button class="btn ${r&&r.team===null?'on':''}" data-aw="x">아무도 못 맞힘</button>`;
+  $('g2next').textContent=st===0?'힌트 2 보기 →':st===1?'정답 공개 →':(i<19?'다음 문제 →':'게임 2 끝 → 총점판');
+  $('g2back').disabled=i===0&&st===0;
+  $('g2score').innerHTML=TEAMS.map(t=>`<div class="ts" style="--tc:${TC[t]}"><b>${esc(S.names[t])}</b><span class="disp">${autoScore('g2',t)}</span></div>`).join('');
+  if(i<19)preload(i+1);
+}
+function g2step(d){
+  const g=S.g2;
+  if(d>0){if(g.stage<2)g.stage++;else if(g.cur<19){g.cur++;g.stage=0}else{go('home');return}}
+  else{if(g.stage>0)g.stage--;else if(g.cur>0){g.cur--;g.stage=2}}
+  save();renderShared();
+}
+$('g2next').onclick=()=>g2step(1);$('g2back').onclick=()=>g2step(-1);
+$('g2list').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;const k=+b.dataset.q;S.g2.cur=k;S.g2.stage=S.g2.res[k]?2:0;save();renderShared()});
+$('g2award').addEventListener('click',e=>{const b=e.target.closest('[data-aw]');if(!b)return;const g=S.g2,i=g.cur,r=g.res[i];
+  if(b.dataset.aw==='x'){if(r&&r.team===null)delete g.res[i];else{g.res[i]={team:null,pts:0};g.stage=2}}
+  else{const t=+b.dataset.aw;if(r&&r.team===t){delete g.res[i];toast('기록을 취소했습니다')}
+    else{const pts=r&&r.team!==null?r.pts:STEPS[Math.min(g.stage,1)].p;g.res[i]={team:t,pts};g.stage=2;toast(`${S.names[t]} +${pts}점`)}}
+  save();renderShared()});
+$('g2reset').onclick=async()=>{if(!await ask('게임 2(사진 퀴즈) 기록과 점수를 모두 지울까요?',{ok:'게임 2 초기화',danger:true}))return;S.g2=blank().g2;S.ovr.g2=[null,null];save();renderShared()};
+
+/* ================= 게임 3: 캐치마인드 ================= */
+const RELAY=10,RUNNERS=3;
+let relay=null,rpsT=null,peekWord=false;
+let actx=null;
+function beep(f=880,d=.18){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;o.connect(g);g.connect(actx.destination);g.gain.setValueAtTime(.25,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+d);o.start();o.stop(actx.currentTime+d)}catch(e){}}
+function stopRelay(){if(relay){clearInterval(relay.iv);relay=null}clearInterval(rpsT);rpsT=null}
+const other=t=>t===0?1:0;
+function g3order(){const f=S.g3.first??0;return[f,other(f)]}
+function renderG3(){
+  const g=S.g3,m=$('g3main');let h='';
+  const tn=t=>esc(S.names[t]);
+  if(g.phase==='start'){
+    h=`<div class="g3c"><div class="gname disp">게임 3 · 릴레이 그림 퀴즈 (캐치마인드)</div>
+      <div class="steps3"><div><b>1</b><span>제시어 확인</span><small>1~3번 주자만 화면을 봐요. 정답자는 뒤돌아 있기!</small></div>
+      <div><b>2</b><span>릴레이 그리기</span><small>1번 → 2번 → 3번이 각 ${RELAY}초씩 이어서 그려요</small></div>
+      <div><b>3</b><span>정답 맞히기</span><small>정답자가 완성된 그림을 보고 정답을 외쳐요</small></div></div>
+      <p class="rule">맞힌 문제 1개 = <b>20점</b> · 조당 10문제 · 200점 만점 · 말로 설명하거나 글자를 쓰면 무효</p>
+      <div class="rps disp" id="rps">어느 조가 먼저 할까?</div>
+      <div class="row3"><button class="btn big" id="rpsBtn">가위바위보 시작</button>
+      ${TEAMS.map(t=>`<button class="btn tbig" data-first="${t}" style="--tc:${TC[t]}">${tn(t)} 먼저 시작</button>`).join('')}</div>
+      <p class="rule small">이긴 조가 먼저 시작해요. 시작 전에 각 조는 1·2·3번 주자와 정답자를 정해 일렬로 앉아 주세요.</p></div>`;
+  }else if(g.phase==='ready'){
+    h=`<div class="g3c"><div class="who disp" style="--tc:${TC[g.team]}">${tn(g.team)} · Q${g.i+1}</div>
+      <div class="big3 disp">정답자는 뒤돌아 주세요!</div>
+      <p class="rule">정답자가 뒤돌았으면 아래 버튼을 눌러 제시어를 공개하세요.</p>
+      <div class="row3"><button class="btn primary big" id="g3show">제시어 공개</button><button class="btn" id="g3skip">이 문제 건너뛰기</button></div></div>`;
+  }else if(g.phase==='show'){
+    const run=relay?relay.run:-1,left=relay?relay.left:RELAY;
+    h=`<div class="g3c"><div class="who disp" style="--tc:${TC[g.team]}">${tn(g.team)} · Q${g.i+1} · 제시어</div>
+      <div class="word disp">${esc(WORDS[g.team][g.i])}</div>
+      <div class="runners">${Array.from({length:RUNNERS},(_,k)=>`<div class="rn ${k===run?'now':''} ${k<run?'done':''}"><b>${k+1}번</b><span class="disp">${k===run?left:(k<run?'끝':RELAY)}</span><small>${k===run?'초 남음':'초'}</small><i style="width:${k===run?(left/RELAY*100):(k<run?0:100)}%"></i></div>`).join('')}</div>
+      <div class="row3">${relay?`<button class="btn" id="g3pause">${relay.paused?'계속':'일시정지'}</button><button class="btn" id="g3nextRunner">다음 주자로</button><button class="btn primary" id="g3endDraw">그리기 끝</button>`
+        :`<button class="btn primary big" id="g3start">그리기 시작 (${RELAY}초 × ${RUNNERS}명)</button><button class="btn" id="g3endDraw">타이머 없이 넘어가기</button>`}</div></div>`;
+  }else if(g.phase==='guess'){
+    const r=g.res[g.team][g.i];
+    h=`<div class="g3c"><div class="who disp" style="--tc:${TC[g.team]}">${tn(g.team)} · Q${g.i+1}</div>
+      <div class="big3 disp">${r===null?'정답자, 돌아보세요! 정답은?':(r?'정답! +20점':'아쉬워요!')}</div>
+      <div class="word sm disp ${peekWord||r!==null?'':'hid'}">${peekWord||r!==null?esc(WORDS[g.team][g.i]):'제시어 가림'}</div>
+      <div class="row3">${r===null?`<button class="btn tbig" id="g3ok" style="--tc:${TC[g.team]}">맞힘 +20</button><button class="btn big" id="g3no">못 맞힘</button><button class="btn" id="g3peek">${peekWord?'제시어 가리기':'제시어 확인'}</button>`
+        :`<button class="btn" id="g3undo">결과 취소</button><button class="btn primary big" id="g3next">${g.i<9?'다음 문제 →':'이 조 끝 →'}</button>`}</div></div>`;
+  }else if(g.phase==='teamdone'){
+    const n=g.res[g.team].filter(v=>v===true).length,nx=other(g.team),bothDone=g3order()[1]===g.team;
+    h=`<div class="g3c"><div class="who disp" style="--tc:${TC[g.team]}">${tn(g.team)} 끝!</div><div class="big3 disp">맞힌 문제 ${n}개 · ${n*20}점</div>
+      <div class="row3">${bothDone?`<button class="btn primary big" id="g3final">최종 결과 보기</button>`:`<button class="btn tbig" id="g3other" style="--tc:${TC[nx]}">${tn(nx)} 차례 시작 →</button>`}</div></div>`;
+  }else{
+    const s=TEAMS.map(t=>autoScore('g3',t));const w=s[0]===s[1]?'무승부!':`${tn(s[0]>s[1]?0:1)} 승리!`;
+    h=`<div class="g3c"><div class="big3 disp">게임 3 결과 · ${w}</div><div class="final">${TEAMS.map(t=>`<div class="ts" style="--tc:${TC[t]}"><b>${tn(t)}</b><span class="disp">${s[t]}</span></div>`).join('')}</div>
+      <div class="row3"><button class="btn primary big" data-go="home">총점판으로 →</button></div></div>`;
+  }
+  m.innerHTML=h;
+  let tb=`<thead><tr><th></th>${Array.from({length:10},(_,k)=>`<th>Q${k+1}</th>`).join('')}<th>맞힌 수</th><th>점수</th></tr></thead><tbody>`;
+  for(const t of TEAMS){const r=g.res[t];tb+=`<tr style="--tc:${TC[t]}"><th>${tn(t)}</th>${r.map((v,k)=>`<td><button class="ox-b ${v===true?'o':v===false?'ng':''} ${g.team===t&&g.i===k&&g.phase!=='start'&&g.phase!=='end'?'cur':''}" data-ox="${t}:${k}" title="눌러서 O → X → 빈칸으로 바꾸기">${v===true?'O':v===false?'X':''}</button></td>`).join('')}<td class="disp">${r.filter(v=>v===true).length}</td><td class="disp pts">${autoScore('g3',t)}</td></tr>`}
+  $('g3tbl').innerHTML=tb+'</tbody>';
+  $('g3jump').innerHTML='<option value="">선택</option>'+TEAMS.map(t=>WORDS[t].map((_,k)=>`<option value="${t}:${k}">${tn(t)} Q${k+1}</option>`).join('')).join('');
+}
+function g3set(p){Object.assign(S.g3,p);save();renderShared()}
+function startRelay(){
+  stopRelay();relay={run:0,left:RELAY,paused:false,iv:null};beep(660,.25);
+  relay.iv=setInterval(()=>{if(!relay||relay.paused)return;relay.left--;
+    if(relay.left<=3&&relay.left>0)beep(520,.08);
+    if(relay.left<=0){relay.run++;relay.left=RELAY;
+      if(relay.run>=RUNNERS){beep(990,.5);stopRelay();peekWord=false;g3set({phase:'guess'});return}
+      beep(880,.3)}
+    renderShared()},1000);
+  renderShared();
+}
+$('g3main').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const g=S.g3;
+  if(b.id==='rpsBtn'){let k=0;const w=['가위!','바위!','보!'];clearInterval(rpsT);$('rps').textContent=w[0];rpsT=setInterval(()=>{k++;if(k>=3){clearInterval(rpsT);rpsT=null;$('rps').textContent='이긴 조를 눌러 주세요';return}$('rps').textContent=w[k];beep(500+k*150,.12)},700);beep(500,.12);return}
+  if(b.dataset.first!==undefined){const f=+b.dataset.first;g3set({first:f,team:f,i:firstOpen(f),phase:'ready'});return}
+  if(b.id==='g3show'){peekWord=false;g3set({phase:'show'});return}
+  if(b.id==='g3skip'){advance();return}
+  if(b.id==='g3start'){startRelay();return}
+  if(b.id==='g3pause'){relay.paused=!relay.paused;renderShared();return}
+  if(b.id==='g3nextRunner'){relay.run++;relay.left=RELAY;if(relay.run>=RUNNERS){stopRelay();g3set({phase:'guess'})}else{beep(880,.3);renderShared()}return}
+  if(b.id==='g3endDraw'){stopRelay();peekWord=false;g3set({phase:'guess'});return}
+  if(b.id==='g3peek'){peekWord=!peekWord;renderShared();return}
+  if(b.id==='g3ok'||b.id==='g3no'){g.res[g.team][g.i]=b.id==='g3ok';if(b.id==='g3ok')beep(1046,.35);save();renderShared();return}
+  if(b.id==='g3undo'){g.res[g.team][g.i]=null;save();renderShared();return}
+  if(b.id==='g3next'){advance();return}
+  if(b.id==='g3other'){const nx=other(g.team);g3set({team:nx,i:firstOpen(nx),phase:'ready'});return}
+  if(b.id==='g3final'){g3set({phase:'end'});return}
+});
+function firstOpen(t){const k=S.g3.res[t].findIndex(v=>v===null);return k<0?0:k}
+function advance(){const g=S.g3;const k=g.res[g.team].findIndex((v,j)=>v===null&&j>g.i);
+  if(k>=0)g3set({i:k,phase:'ready'});else{const k2=g.res[g.team].findIndex(v=>v===null);if(k2>=0&&k2!==g.i)g3set({i:k2,phase:'ready'});else g3set({phase:'teamdone'})}}
+$('g3tbl').addEventListener('click',e=>{const b=e.target.closest('[data-ox]');if(!b)return;const[t,k]=b.dataset.ox.split(':').map(Number);const r=S.g3.res[t];
+  r[k]=r[k]===null?true:r[k]===true?false:null;save();renderShared()});
+$('g3jump').addEventListener('change',e=>{const v=e.target.value;if(!v)return;const[t,k]=v.split(':').map(Number);stopRelay();peekWord=false;
+  g3set({team:t,i:k,phase:'ready',first:S.g3.first??t})});
+$('g3reset').onclick=async()=>{if(!await ask('게임 3(캐치마인드) 기록과 점수를 모두 지울까요?',{ok:'게임 3 초기화',danger:true}))return;stopRelay();S.g3=blank().g3;S.ovr.g3=[null,null];save();renderShared()};
+
+/* ================= 상품 뽑기 ================= */
+function drawOrder(){const tt=TEAMS.map(grand);if(tt[0]!==tt[1])return tt[0]>tt[1]?[0,1]:[1,0];return S.draw.order}
+function renderDraw(){
+  const d=S.draw;if(document.activeElement!==$('prizes'))$('prizes').value=d.prizes;
+  const tt=TEAMS.map(grand),ord=drawOrder();
+  let o=`<div class="dord"><b>뽑는 순서</b> `;
+  if(ord)o+=ord.map((t,k)=>`<span class="chipn" style="--tc:${TC[t]}">${k+1}. ${esc(S.names[t])} (${tt[t]}점)</span>`).join(' → ')+' → 번갈아';
+  else o+=`동점(${tt[0]}점)이에요. 가위바위보로 먼저 뽑을 조를 정해 주세요: ${TEAMS.map(t=>`<button class="btn" data-dfirst="${t}">${esc(S.names[t])} 먼저</button>`).join(' ')}`;
+  $('dorder').innerHTML=o+'</div>';
+  const opened=Object.keys(d.open).length,n=d.env.length;
+  $('dpicks').innerHTML=n?TEAMS.map(t=>{const mine=Object.entries(d.open).filter(([,v])=>v===t).map(([k])=>d.env[k]);
+    return `<div class="pk" style="--tc:${TC[t]}"><b>${esc(S.names[t])}</b> ${mine.length?mine.map(x=>`<span>${esc(x)}</span>`).join(''):'<em>아직 없음</em>'}</div>`}).join('')+(opened?`<button class="btn danger" id="dReset">뽑기 결과 지우고 다시 섞기</button>`:''):'';
+  const turnT=ord&&opened<n?ord[opened%2]:null;
+  $('turn').innerHTML=!n?'상품 목록을 입력하고 ‘제비 만들기’를 눌러 주세요':opened>=n?'모든 제비를 뽑았어요! 축하합니다':
+    !ord?'먼저 뽑을 조를 정해 주세요':`<span style="--tc:${TC[turnT]}">${esc(S.names[turnT])}</span> 차례 · 제비를 하나 고르세요`;
+  $('envs').innerHTML=d.env.map((p,k)=>{const who=d.open[k];const o=who!==undefined;
+    return `<button class="env ${o?'open':''}" data-env="${k}" ${o||!ord?'disabled':''} style="${o?`--tc:${TC[who]}`:''}"><span class="f disp">${k+1}</span><span class="bk"><b>${esc(p)}</b><small>${o?esc(S.names[who]):''}</small></span></button>`}).join('');
+}
+$('prizes').addEventListener('input',e=>{S.draw.prizes=e.target.value;save()});
+$('mkEnv').onclick=async()=>{
+  const list=S.draw.prizes.split('\n').map(s=>s.trim()).filter(Boolean);
+  if(!list.length){toast('상품을 한 줄에 하나씩 입력해 주세요');return}
+  if(Object.keys(S.draw.open).length&&!await ask('이미 뽑은 결과가 있습니다. 지우고 새로 섞을까요?',{ok:'새로 섞기',danger:true}))return;
+  for(let i=list.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[list[i],list[j]]=[list[j],list[i]]}
+  S.draw.env=list;S.draw.open={};save();renderShared();toast(`제비 ${list.length}개를 섞었습니다`);
+};
+$('dorder').addEventListener('click',e=>{const b=e.target.closest('[data-dfirst]');if(!b)return;const f=+b.dataset.dfirst;S.draw.order=[f,other(f)];save();renderShared()});
+$('dpicks').addEventListener('click',async e=>{if(e.target.id!=='dReset')return;if(!await ask('뽑기 결과를 지우고 제비를 다시 섞을까요?',{ok:'다시 섞기',danger:true}))return;S.draw.open={};
+  const l=S.draw.env;for(let i=l.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[l[i],l[j]]=[l[j],l[i]]}save();renderShared()});
+$('envs').addEventListener('click',e=>{const b=e.target.closest('[data-env]');if(!b||b.disabled)return;const ord=drawOrder();if(!ord)return;
+  const k=+b.dataset.env,d=S.draw;if(d.open[k]!==undefined)return;const t=ord[Object.keys(d.open).length%2];d.open[k]=t;save();beep(784,.2);
+  b.classList.add('open');b.style.setProperty('--tc',TC[t]);b.querySelector('small').textContent=S.names[t];b.disabled=true;
+  setTimeout(()=>{renderShared();toast(`${S.names[t]} · ${d.env[k]}`)},700)});
+
+/* ================= 키보드 ================= */
+function onKeyView(e){
+  if(S.view==='g2'&&!cur){if(e.key==='ArrowRight'){g2step(1);return true}if(e.key==='ArrowLeft'){g2step(-1);return true}}
+  if(S.view!=='g1'&&e.key!=='Escape')return true;
+  return false;
+}
 
 /* ================= 시작 ================= */
 if(SCREEN){
@@ -749,7 +1214,7 @@ if(SCREEN){
   pushLive({cur:null,reveal:false,play:null});
   if(location.protocol==='file:'){const b=$('banner');b.hidden=false;b.innerHTML='지금은 HTML 파일을 직접 연 상태입니다. 이 상태에서는 YouTube가 재생을 막을 수 있습니다. 압축을 푼 폴더에서 <b>start-quiz.bat</b>를 실행하거나, 받은 웹 주소로 여세요. 지금 상태에서는 문제 팝업의 <b>보조 재생(새 창)</b>을 쓸 수 있습니다.'}
 }
-render();
+go(SCREEN?'g1':(S.view||'home'));render();
 }
 </script>
 </body>
