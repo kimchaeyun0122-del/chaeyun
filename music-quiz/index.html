@@ -71,10 +71,10 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:clamp(8px,1.
     radial-gradient(circle,rgba(255,220,140,.9) 0 2px,transparent 3px) 0 0/22px 100% repeat-x,
     radial-gradient(circle,rgba(255,220,140,.9) 0 2px,transparent 3px) 0 100%/22px 6px repeat-x;
   opacity:.35;-webkit-mask:linear-gradient(#000 0 6px,transparent 6px calc(100% - 6px),#000 0);mask:linear-gradient(#000 0 6px,transparent 6px calc(100% - 6px),#000 0)}
-.board{flex:1;min-height:0;display:grid;grid-template-columns:clamp(84px,8vw,150px) repeat(5,minmax(0,1fr));grid-template-rows:auto repeat(5,minmax(0,1fr));gap:clamp(5px,.9vh,12px) clamp(6px,.8vw,12px)}
-.eh{text-align:center;font-size:clamp(18px,min(1.8vw,3.4vh),34px);padding:0 0 2px;color:#fff;text-shadow:0 0 18px rgba(120,160,255,.6)}
+.board{flex:1;min-height:0;display:grid;grid-template-columns:clamp(104px,7.6vw,150px) repeat(6,minmax(0,1fr));grid-template-rows:auto repeat(5,minmax(0,1fr));gap:clamp(5px,.9vh,12px) clamp(6px,.8vw,12px)}
+.eh{text-align:center;font-size:clamp(16px,min(1.6vw,3.2vh),32px);white-space:nowrap;padding:0 0 2px;color:#fff;text-shadow:0 0 18px rgba(120,160,255,.6)}
 .rh{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:0 10px;border-radius:12px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 22%,transparent),transparent);border-left:5px solid var(--c)}
-.rh b{font-size:clamp(16px,1.3vw,24px);color:var(--c);line-height:1.1}
+.rh b{font-size:clamp(15px,1.2vw,24px);color:var(--c);line-height:1.1;white-space:nowrap}
 .rh span{font-size:13px;color:var(--mute)}
 .card{position:relative;overflow:hidden;min-height:0;display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;text-align:left;padding:clamp(6px,1vh,14px) clamp(8px,.8vw,14px);border-radius:var(--r);
   background:linear-gradient(160deg,color-mix(in srgb,var(--c) 30%,#141a3c),#11163a 70%);border:1px solid color-mix(in srgb,var(--c) 55%,transparent);
@@ -82,7 +82,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:clamp(8px,1.
 .card:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(0,0,0,.45),0 0 0 2px var(--c)}
 .card .meta{font-size:clamp(12px,.85vw,15px);color:#d9dcff;display:flex;gap:6px;flex-wrap:wrap}
 .card .meta i{font-style:normal;color:var(--c);font-weight:700}
-.card .no{font-size:clamp(26px,min(3.4vw,5.6vh),68px);line-height:.95;color:#fff;align-self:center;text-shadow:0 0 22px color-mix(in srgb,var(--c) 70%,transparent)}
+.card .no{font-size:clamp(26px,min(3vw,5.6vh),64px);line-height:.95;color:#fff;align-self:center;text-shadow:0 0 22px color-mix(in srgb,var(--c) 70%,transparent)}
 .card .foot{display:flex;justify-content:space-between;align-items:center;gap:6px;min-height:22px}
 .pick{padding:3px 12px;border-radius:99px;background:var(--c);color:#0b0d20;font-weight:900;font-size:clamp(12px,.85vw,15px)}
 .snd{width:10px;height:10px;border-radius:50%;background:#59608f;flex:none}
@@ -173,7 +173,7 @@ footer a{color:#9aa2d6}
 
 @media(max-width:1100px){.top{grid-template-columns:auto minmax(0,1fr)}.rank,.tools{grid-column:1/-1}.tools{justify-content:flex-start}}
 @media(max-width:760px){
-  .board{grid-template-columns:56px repeat(5,minmax(0,1fr))}.rh{padding:0 4px}.rh span{display:none}.card .meta{display:none}.stats{flex-wrap:wrap}}
+  .board{grid-template-columns:56px repeat(6,minmax(0,1fr))}.rh{padding:0 4px}.rh span{display:none}.card .meta{display:none}.stats{flex-wrap:wrap}}
 
 .banner{position:sticky;top:0;z-index:30;padding:10px max(2vw,16px);background:#ffd166;color:#1a1300;font-weight:700;font-size:15px}
 .banner[hidden]{display:none}
@@ -238,7 +238,7 @@ body.screen .card:hover{transform:none;box-shadow:0 6px 18px rgba(0,0,0,.35)}
     <div><h1 class="disp">시대별 음악 퀴즈</h1><div class="sub" id="subt">80년대 → 20년대 · 2팀 대항전</div></div>
   </div>
   <div class="stats">
-    <div class="stat"><b class="disp">25</b><span>총 문제</span></div>
+    <div class="stat"><b class="disp" id="totN">30</b><span>총 문제</span></div>
     <div class="stat"><b class="disp" id="doneN">0</b><span>진행 완료</span></div>
     <div class="prog"><div class="progtxt"><span>게임 진행률</span><b class="disp" id="pct">0%</b></div><div class="bar"><i id="pbar"></i></div></div>
   </div>
@@ -356,7 +356,8 @@ body.screen .card:hover{transform:none;box-shadow:0 6px 18px rgba(0,0,0,.35)}
 <script>
 {
 /* ================= 데이터 ================= */
-const ERAS=['80년대','90년대','00년대','10년대','20년대'];
+const ERAS=['80년대','90년대 ①','90년대 ②','00년대','10년대','20년대'];
+const NC=ERAS.length;
 const LV=[{k:'매우쉬움',p:10,c:'var(--l0)'},{k:'쉬움',p:20,c:'var(--l1)'},{k:'보통',p:30,c:'var(--l2)'},{k:'어려움',p:40,c:'var(--l3)'},{k:'매우어려움',p:50,c:'var(--l4)'}];
 const TC=['var(--t0)','var(--t1)'];
 const TEAMS=[0,1];
@@ -365,13 +366,18 @@ const SONGS=[
  [ {t:'붉은 노을',a:'이문세',y:1988,v:['NfuELl2KZHM','D497wytN82Y']},
    {t:'J에게',a:'이선희',y:1984,v:['9S9rlF5SDOM','9eBeHuSLHYI']},
    {t:'어젯밤 이야기',a:'소방차',y:1987,v:['2wyk6mnm1FA','LmMSsXTCDm0']},
-   {t:'비처럼 음악처럼',a:'김현식',y:1986,v:['TGgZfOi3UaY','lZaOiTaFYks']},
-   {t:'홀로 된다는 것',a:'변진섭',y:1988,v:['2o10cFvLXis','rqDPpVsiigY']} ],
+   {t:'여행을 떠나요',a:'조용필',y:1985,v:['JTLtsP6ZFJk','eGC5_DHWPh8']},
+   {t:'어쩌다 마주친 그대',a:'송골매',y:1982,v:['VGq9b3gLXqk','Jcfi9gOru6k']} ],
  [ {t:'잘못된 만남',a:'김건모',y:1995,v:['29kdLgJN_Ds','kXXFlw5n6LE']},
    {t:'캔디',a:'H.O.T.',y:1996,v:['BaQDN_Ex9L4','gG3Q-eea138']},
    {t:'날개 잃은 천사',a:'룰라',y:1995,v:['qWU-aHW9Dkg','nDpHhFjt5r0']},
    {t:'기억의 습작',a:'전람회',y:1994,v:['kRfqsYQSSvY','F3rOrGWVb3Q']},
    {t:'날 떠나지마',a:'박진영',y:1994,v:['P84Mr6oPe_k','3TyFJ_D7Uq8']} ],
+ [ {t:'해변의 여인',a:'쿨',y:1997,v:['x28aE-d2chY','_woHXtnoD-U']},
+   {t:'어머님께',a:'god',y:1999,v:['6H_IilsR6Fo','efuVbrNLuAk']},
+   {t:'꿍따리 샤바라',a:'클론',y:1996,v:['DFiQI7nN3fM','qpv9mrrtgZ4']},
+   {t:'그녀와의 이별',a:'김현정',y:1997,v:['T9iV3eBoT0Q','7QdFYm6BJeg']},
+   {t:'일과 이분의 일',a:'투투',y:1994,v:['9jGnozOVOS8','vecCPNd5gUc']} ],
  [ {t:'Tell Me',a:'원더걸스',y:2007,v:['BlHv3BbBv6A','3vVHy0XoIN4']},
    {t:'거짓말',a:'빅뱅',y:2007,v:['Y4RmVcKav9Q','2Cv3phvP8Ro']},
    {t:'Timeless',a:'SG워너비',y:2004,v:['qqoHyTAFIPs','a_0wpolY6bU']},
@@ -389,12 +395,13 @@ const SONGS=[
    {t:'Love Lee',a:'AKMU(악뮤)',y:2023,v:['EIz09kLzN9k','fx227oTnnPc']} ]
 ];
 const Q=[];
-for(let l=0;l<5;l++)for(let e=0;e<5;e++)Q.push({id:e+'-'+l,e,l,no:l*5+e+1,...SONGS[e][l]});
+for(let l=0;l<5;l++)for(let e=0;e<NC;e++)Q.push({id:e+'-'+l,e,l,no:l*NC+e+1,...SONGS[e][l]});
+const NQ=Q.length;
 const byId=Object.fromEntries(Q.map(q=>[q.id,q]));
 const SCREEN=location.hash==='#screen';
 
 /* ================= 저장 ================= */
-const KEY='musicQuiz.state.v3',LKEY='musicQuiz.live.v3';
+const KEY='musicQuiz.state.v4',LKEY='musicQuiz.live.v4';
 const blank=()=>({q:{},adj:[0,0],names:['1팀','2팀'],paused:false,media:{},ok:{},popDelay:3});
 const rd=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
@@ -417,7 +424,7 @@ function renderBoard(){
   let h='<div></div>'+ERAS.map(e=>`<div class="eh disp">${e}</div>`).join('');
   for(let l=0;l<5;l++){
     h+=`<div class="rh" style="--c:${LV[l].c}"><b class="disp">${LV[l].k}</b><span>${LV[l].p}점</span></div>`;
-    for(let e=0;e<5;e++){
+    for(let e=0;e<NC;e++){
       const q=byId[e+'-'+l],r=S.q[q.id],done=r&&r.status==='done',ts=r?Object.keys(r.teams).sort():[];
       const chips=ts.map(t=>`<span class="chip-t" style="--tc:${TC[t]}" title="${esc(S.names[t])}">${+t+1}</span>`).join('');
       let foot;
@@ -440,8 +447,9 @@ function ranking(){
   return arr;
 }
 function renderTop(){
+  $('totN').textContent=NQ;
   const n=Q.filter(q=>S.q[q.id]&&S.q[q.id].status==='done').length;
-  $('doneN').textContent=n;$('pct').textContent=Math.round(n/25*100)+'%';$('pbar').style.width=(n/25*100)+'%';
+  $('doneN').textContent=n;$('pct').textContent=Math.round(n/NQ*100)+'%';$('pbar').style.width=(n/NQ*100)+'%';
   const any=TEAMS.some(t=>total(t)!==0);
   $('rank').innerHTML=ranking().map(x=>`<li class="${any&&x.rk===1?'first':''}" style="--tc:${TC[x.t]}"><span class="rk">${x.rk}위</span><span class="nm">${esc(S.names[x.t])}</span><span class="sc disp">${x.s}</span></li>`).join('');
   $('pauseBtn').classList.toggle('on',S.paused);$('pauseOv').hidden=!S.paused;
@@ -606,12 +614,12 @@ $('chk').onclick=async()=>{
   if(apiState!=='ok'){toast('YouTube에 연결하지 못했습니다. 인터넷 연결과 실행 방법을 확인하세요.');return}
   checking=true;$('chk').disabled=true;$('modal').classList.add('checking');$('ov').hidden=false;
   ['mEra','mLv','mPts'].forEach(i=>$(i).textContent='');$('mSt').hidden=true;
-  $('playH').textContent='영상 점검 중 — 소리 없이 25곡을 차례로 불러 봅니다';
+  $('playH').textContent='영상 점검 중 — 소리 없이 '+NQ+'곡을 차례로 불러 봅니다';
   ensurePlayer();
   await new Promise(r=>{const w=()=>pReady?r():setTimeout(w,200);w()});
   let i=0,bad=[];
   for(const q of Q){
-    if(!checking)break;i++;$('mNo').textContent=`영상 점검 ${i}/25`;
+    if(!checking)break;i++;$('mNo').textContent=`영상 점검 ${i}/${NQ}`;
     const m=media(q.id);let ok=null;
     for(const vid of m.vids){
       $('pstat').className='pstat';$('pstat').textContent=`문제 ${pad(q.no)} 확인 중…`;
@@ -627,7 +635,7 @@ $('chk').onclick=async()=>{
   checking=false;$('chk').disabled=false;$('modal').classList.remove('checking');$('ov').hidden=true;
   $('playH').textContent='음원 듣기 · 같은 영상의 시작 지점부터 재생';loadedVid=null;
   const ok=Q.filter(q=>S.q&&S.ok[q.id]===true).length;
-  $('chkmsg').textContent=`영상 점검 완료: 재생 확인 ${ok}/25`+(bad.length?` · 확인 필요 문제 번호 ${bad.join(', ')} (해당 문제를 열어 ‘영상 링크 바꾸기’로 교체)`:' · 모두 재생 가능');
+  $('chkmsg').textContent=`영상 점검 완료: 재생 확인 ${ok}/${NQ}`+(bad.length?` · 확인 필요 문제 번호 ${bad.join(', ')} (해당 문제를 열어 ‘영상 링크 바꾸기’로 교체)`:' · 모두 재생 가능');
 };
 
 /* ================= 팝업 ================= */
